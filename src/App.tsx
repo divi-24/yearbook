@@ -32,7 +32,15 @@ import { db, readDrafts, saveDraft } from "./lib/storage";
 gsap.registerPlugin(useGSAP);
 const steps = ["collect", "review", "themes", "viewer", "export"] as const;
 export default function App() {
-  const { book, sample, screen, notice, setBook, go: changeScreen, notify } = useBook();
+  const {
+    book,
+    sample,
+    screen,
+    notice,
+    setBook,
+    go: changeScreen,
+    notify,
+  } = useBook();
   const [drafts, setDrafts] = useState<Book[]>([]);
   const [saved, setSaved] = useState("");
   const [initialCategory, setInitialCategory] = useState<
@@ -49,13 +57,18 @@ export default function App() {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       const validated = bookSchema.safeParse(book);
       if (validated.success) {
-        pending.current = pending.current.then(() => saveDraft(validated.data)).catch(() => notify("Could not save your draft. Export JSON to keep a copy."));
+        pending.current = pending.current
+          .then(() => saveDraft(validated.data))
+          .catch(() =>
+            notify("Could not save your draft. Export JSON to keep a copy."),
+          );
       }
     }
     changeScreen(destination);
   }
   useEffect(() => {
-    pending.current.then(() => readDrafts())
+    pending.current
+      .then(() => readDrafts())
       .then(setDrafts)
       .catch(() =>
         notify(

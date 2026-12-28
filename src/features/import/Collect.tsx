@@ -20,10 +20,10 @@ export default function Collect({
     useState<(typeof categories)[number]>(initialCategory);
   const [busy, setBusy] = useState("");
   const worker = useRef<import("tesseract.js").Worker | null>(null);
-  const cancelled = useRef(false);
+  const operation = useRef(0);
   useEffect(
     () => () => {
-      cancelled.current = true;
+      operation.current += 1;
       void worker.current?.terminate();
     },
     [],
@@ -80,7 +80,8 @@ export default function Collect({
     }
   }
   async function ocr(source: Source) {
-    cancelled.current = false;
+    const run = ++operation.current;
+    let localWorker: import("tesseract.js").Worker | null = null;
     setBusy("Loading local text recognition…");
     try {
       const { createWorker } = await import("tesseract.js");
@@ -89,17 +90,18 @@ export default function Collect({
         corePath: "/ocr",
         langPath: "/ocr",
         logger: (m) => {
-          if (!cancelled.current)
+          if (run === operation.current)
             setBusy(`${m.status} ${Math.round((m.progress || 0) * 100)}%`);
         },
       });
-      worker.current = w;
-      if (cancelled.current) {
+      localWorker = w;
+      if (run !== operation.current) {
         await w.terminate();
         return;
       }
+      worker.current = w;
       const result = await w.recognize(source.image!);
-      if (!cancelled.current) {
+      if (run === operation.current) {
         const current = useBook.getState().book;
         patch({
           sources: current.sources.map((s) =>
@@ -111,14 +113,16 @@ export default function Collect({
         notify("Text extracted. Review it, then turn a line into a highlight.");
       }
     } catch {
-      if (!cancelled.current)
+      if (run === operation.current)
         notify(
           "Text recognition failed. You can still add highlights manually.",
         );
     } finally {
-      await worker.current?.terminate();
-      worker.current = null;
-      setBusy("");
+      await localWorker?.terminate().catch(() => undefined);
+      if (run === operation.current) {
+        worker.current = null;
+        setBusy("");
+      }
     }
   }
   function suggest(text: string, source: Source) {
@@ -167,8 +171,12 @@ export default function Collect({
             onChange={(e) => setYearInput(e.target.value)}
             onBlur={() => {
               const year = Number(yearInput);
-              if (Number.isInteger(year) && year >= 1900 && year <= 2100) patch({ year });
-              else { setYearInput(String(book.year)); notify("Choose a year between 1900 and 2100."); }
+              if (Number.isInteger(year) && year >= 1900 && year <= 2100)
+                patch({ year });
+              else {
+                setYearInput(String(book.year));
+                notify("Choose a year between 1900 and 2100.");
+              }
             }}
           />
         </label>
@@ -377,8 +385,9 @@ export default function Collect({
         <div className="status" role="status">
           {busy}
           <button
+            disabled={busy === "Checking images…"}
             onClick={() => {
-              cancelled.current = true;
+              operation.current += 1;
               void worker.current?.terminate();
               setBusy("");
             }}

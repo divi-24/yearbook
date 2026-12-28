@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Headphones, Code2, Pizza } from "lucide-react";
+import { Headphones, Code2 } from "lucide-react";
 import gsap from "gsap";
 const Scene = lazy(() => import("./Scene"));
 class SceneBoundary extends Component<
@@ -26,19 +26,37 @@ export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   useEffect(() => {
-    if (!active || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!active || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const el = ref.current!;
     const context = gsap.context(() => {
-      gsap.to(el, { y: -5, duration: 3, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to(el, {
+        y: -5,
+        duration: 3,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
     }, el);
     const move = (event: PointerEvent) => {
       const bounds = el.getBoundingClientRect();
-      gsap.to(el, { rotationY: ((event.clientX - bounds.left) / bounds.width - .5) * 5, rotationX: ((event.clientY - bounds.top) / bounds.height - .5) * -3, duration: .5, transformPerspective: 1200 });
+      gsap.to(el, {
+        rotationY: ((event.clientX - bounds.left) / bounds.width - 0.5) * 5,
+        rotationX: ((event.clientY - bounds.top) / bounds.height - 0.5) * -3,
+        duration: 0.5,
+        transformPerspective: 1200,
+      });
     };
-    const leave = () => gsap.to(el, { rotationX: 0, rotationY: 0, duration: .6 });
+    const leave = () =>
+      gsap.to(el, { rotationX: 0, rotationY: 0, duration: 0.6 });
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
-    return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); context.revert(); gsap.killTweensOf(el); };
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+      context.revert();
+      gsap.killTweensOf(el);
+    };
   }, [active]);
   useEffect(() => {
     const observer = new IntersectionObserver(([e]) =>
@@ -95,7 +113,57 @@ export default function Hero() {
           <br />
           obviously.
         </strong>
-        <Pizza className="pizza-object" />
+        <svg className="pizza-object" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="cheese" x2="1" y2="1">
+              <stop stopColor="#ffdc70" />
+              <stop offset="1" stopColor="#f3a426" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M15 107 L43 16 Q89 18 110 67 Z"
+            fill="url(#cheese)"
+            stroke="#d38320"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M43 16 Q89 18 110 67"
+            fill="none"
+            stroke="#cc7c23"
+            strokeWidth="14"
+            strokeLinecap="round"
+          />
+          <path
+            d="M43 13 Q89 15 112 64"
+            fill="none"
+            stroke="#efa943"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          {[
+            [48, 42],
+            [76, 45],
+            [85, 67],
+            [48, 69],
+            [30, 89],
+          ].map(([x, y]) => (
+            <circle
+              key={`${x}-${y}`}
+              cx={x}
+              cy={y}
+              r="8"
+              fill="#d84513"
+              stroke="#af3c13"
+              strokeWidth="1.5"
+            />
+          ))}
+          <path
+            d="M57 29l4 3m-26 30 3 3m25 15 4-2m-29 22 4-1"
+            stroke="#f9edba"
+            strokeWidth="3"
+          />
+        </svg>
       </div>
       <div className="orange-sticker">
         main

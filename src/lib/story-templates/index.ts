@@ -21,6 +21,7 @@ export function caption(h: Highlight, tone: Book["tone"]) {
   }[tone][n];
 }
 export function chapters(b: Book) {
+  const milestones = b.milestones.filter((m) => m.trim());
   const visible = b.highlights.filter(
     (h) => h.confirmed && h.visible && h.year === b.year,
   );
@@ -37,11 +38,11 @@ export function chapters(b: Book) {
         subtitle: "The moments that made it.",
         highlights: visible.filter((h) => h.category === c),
       })),
-    ...(b.milestones.length
+    ...(milestones.length
       ? [
           {
             title: "Personal milestones",
-            subtitle: b.milestones.join(" · "),
+            subtitle: milestones.join(" · "),
             highlights: [] as Highlight[],
           },
         ]

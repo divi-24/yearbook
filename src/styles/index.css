@@ -2037,3 +2037,42 @@ input:disabled {
 .webgl-ready .food-card {
   background: linear-gradient(125deg, #fffbed, #eee3cd 70%, #c7b599);
 }
+@media (min-width: 901px) {
+  .music-card {
+    width: 31%;
+  }
+  .music-card strong {
+    font-size: 52px;
+  }
+  .code-card {
+    left: 79%;
+    width: 27%;
+  }
+  .code-card small {
+    font-size: 12px;
+  }
+  .code-card b {
+    font-size: 20px;
+  }
+  .code-card strong {
+    font-size: 58px;
+  }
+}
+@media (max-width: 600px) {
+  .music-card {
+    width: 34%;
+  }
+  .music-card strong {
+    font-size: 35px;
+  }
+  .code-card {
+    left: 83%;
+    width: 30%;
+  }
+  .code-card b {
+    font-size: 14px;
+  }
+  .code-card strong {
+    font-size: 40px;
+  }
+}
