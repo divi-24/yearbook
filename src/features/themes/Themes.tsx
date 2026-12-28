@@ -5,9 +5,9 @@ export default function Themes() {
   return (
     <>
       <div className="workspace-heading">
-        <span className="eyebrow">03 / SET THE MOOD</span>
+        <span className="eyebrow">04 / SET THE MOOD</span>
         <h1>Same year. Your style.</h1>
-        <p>A little editorial? A little chaotic? Pick your kind of keepsake.</p>
+        <p>Choose a visual language for your personal edition.</p>
       </div>
       <div className="theme-grid">
         {(["editorial", "scrapbook", "afterhours"] as const).map((theme) => (
@@ -32,7 +32,8 @@ export default function Themes() {
           </button>
         ))}
       </div>
-      <h2 className="section-title">And the voice?</h2>
+      <div className="game-mode-option"><div><span className="eyebrow">AN OPTIONAL LAYER</span><h2>A little sense of adventure.</h2><p>Chapter-select cards, collection numbers and side-quest details. Your own milestones, with no scores or rankings.</p></div><label className="toggle-label"><input type="checkbox" checked={book.gameMode} onChange={e=>patch({gameMode:e.target.checked})}/><span>Game-inspired details</span></label></div>
+      <h2 className="section-title">How should it read?</h2>
       <div className="tone-grid">
         {(["Wholesome", "Funny", "Roast"] as Book["tone"][]).map((tone, i) => (
           <button

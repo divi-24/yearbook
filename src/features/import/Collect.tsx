@@ -10,13 +10,14 @@ import { universalAdapter } from "../../lib/recap-adapters";
 import Memories from "../personal/Memories";
 import { Button } from "../../components/ui/Button";
 export default function Collect({
-  initialCategory,
+  initialCategory,initialMode="memories",
 }: {
+  initialMode?:"memories"|"apps";
   initialCategory: (typeof categories)[number];
 }) {
   const { book, patch, notify } = useBook();
   const [tab, setTab] = useState("manual");
-  const [collection,setCollection]=useState("memories");
+  const [collection,setCollection]=useState(initialMode);
   const [yearInput, setYearInput] = useState(String(book.year));
   const [category, setCategory] =
     useState<(typeof categories)[number]>(initialCategory);
