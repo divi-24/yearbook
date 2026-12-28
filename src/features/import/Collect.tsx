@@ -7,6 +7,7 @@ import {
   type Source,
 } from "../../lib/validation/schema";
 import { universalAdapter } from "../../lib/recap-adapters";
+import Memories from "../personal/Memories";
 import { Button } from "../../components/ui/Button";
 export default function Collect({
   initialCategory,
@@ -15,6 +16,7 @@ export default function Collect({
 }) {
   const { book, patch, notify } = useBook();
   const [tab, setTab] = useState("manual");
+  const [collection,setCollection]=useState("memories");
   const [yearInput, setYearInput] = useState(String(book.year));
   const [category, setCategory] =
     useState<(typeof categories)[number]>(initialCategory);
@@ -155,10 +157,12 @@ export default function Collect({
   return (
     <>
       <div className="workspace-heading">
-        <span className="eyebrow">01 / COLLECT YOUR YEAR</span>
-        <h1>Bring the receipts.</h1>
-        <p>Any app. Any little win. It all belongs here.</p>
+        <span className="eyebrow">02 / COLLECT YOUR YEAR</span>
+        <h1>The moments, big and small.</h1>
+        <p>A personal memory, a favourite photo, an app recap. Start anywhere.</p>
       </div>
+      <div className="workspace-tabs" role="tablist" aria-label="Collection type"><button role="tab" aria-selected={collection==='memories'} onClick={()=>setCollection('memories')}>Personal memories <span>{book.memories.length}</span></button><button role="tab" aria-selected={collection==='apps'} onClick={()=>setCollection('apps')}>App recaps <span>{book.highlights.length}</span></button></div>
+      {collection==='memories'?<Memories/>:<>
       <div className="identity-grid">
         <label>
           Year
@@ -190,6 +194,7 @@ export default function Collect({
           />
         </label>
       </div>
+      <div className="source-chips">{Array.from(new Set(book.highlights.map(h=>h.source))).map(source=><span className="source-chip" key={source}>{source}</span>)}</div>
       <div className="collection-grid">
         <section className="panel">
           <div className="tabs" role="tablist" aria-label="Add a recap">
@@ -470,6 +475,7 @@ export default function Collect({
           </article>
         ))}
       </div>
+      </>}
     </>
   );
 }

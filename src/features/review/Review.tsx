@@ -1,9 +1,12 @@
-import { Trash2, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import ChapterEditor from "../chapters/ChapterEditor";
+import { Trash2, Eye, EyeOff,Copy } from "lucide-react";
 import { useBook } from "../../lib/store";
 import { categories, type Highlight } from "../../lib/validation/schema";
 import { caption } from "../../lib/story-templates";
 export default function Review() {
-  const { book, patch } = useBook();
+  const { book, patch,go,offerUndo } = useBook();
+  const [tab,setTab]=useState("chapters");
   function edit(id: string, p: Partial<Highlight>) {
     patch({
       highlights: book.highlights.map((h) =>
@@ -14,29 +17,33 @@ export default function Review() {
   return (
     <>
       <div className="workspace-heading">
-        <span className="eyebrow">02 / MAKE IT YOURS</span>
-        <h1>Your year. Your edit.</h1>
+        <span className="eyebrow">03 / SHAPE THE STORY</span>
+        <h1>A place for every chapter.</h1>
         <p>
           Check the facts, keep the favourites. Hidden or unconfirmed highlights
           won’t be exported.
         </p>
       </div>
+      <div className="workspace-tabs" role="tablist" aria-label="Review sections"><button role="tab" aria-selected={tab==='chapters'} onClick={()=>setTab('chapters')}>Chapter order <span>{book.memories.length+book.highlights.length>0?'✳':''}</span></button><button role="tab" aria-selected={tab==='facts'} onClick={()=>setTab('facts')}>App highlights <span>{book.highlights.length}</span></button><button role="tab" aria-selected={tab==='milestones'} onClick={()=>setTab('milestones')}>Milestones</button></div>
+      {tab==='chapters'&&<ChapterEditor/>}
+      {tab==='facts'&&<>
       {!book.highlights.length && (
         <div className="panel empty">
-          Your pages are waiting. Go back and add your first highlight.
+          No app highlights yet. Personal memories are enough for a complete yearbook. <button className="text-link small-link" onClick={()=>go("collect")}>Add a recap ↗</button>
         </div>
       )}
       <div className="review-grid">
-        {book.highlights.map((h) => (
-          <article
+        {book.highlights.map((h,i) => (
+          <details open={i===0||!h.confirmed}
             className={`panel highlight-editor ${!h.visible ? "muted" : ""}`}
             key={h.id}
           >
+            <summary className="fact-summary"><span className={`confirmation-chip ${h.confirmed?'confirmed':'unconfirmed'}`}>{h.confirmed?'✓ Confirmed':'Review OCR suggestion'}</span><strong>{h.value} <small>{h.unit}</small></strong><span>{h.source} · {h.label}</span></summary>
             <div className="row between">
               <span className="eyebrow">
                 {h.origin} · {h.year}
               </span>
-              <div>
+              <div><button className="icon-button" aria-label="Duplicate highlight" disabled={book.highlights.length>=100} onClick={()=>patch({highlights:[...book.highlights,{...h,id:crypto.randomUUID()}]})}><Copy size={18}/></button>
                 <button
                   className="icon-button"
                   aria-label={h.visible ? "Hide highlight" : "Show highlight"}
@@ -47,11 +54,7 @@ export default function Review() {
                 <button
                   className="icon-button"
                   aria-label="Delete highlight"
-                  onClick={() =>
-                    patch({
-                      highlights: book.highlights.filter((v) => v.id !== h.id),
-                    })
-                  }
+                  onClick={() => {patch({highlights:book.highlights.filter(v=>v.id!==h.id)});offerUndo('Highlight removed.',()=>{const current=useBook.getState().book.highlights;if(current.length<100){const restored=[...current];restored.splice(Math.min(i,current.length),0,h);useBook.getState().patch({highlights:restored});}});}}
                 >
                   <Trash2 size={18} />
                 </button>
@@ -134,10 +137,11 @@ export default function Review() {
                 Possible duplicate — keep or remove it above.
               </p>
             )}
-          </article>
+          </details>
         ))}
       </div>
-      <label className="panel milestone">
+      </>}
+      {tab==='milestones'&&<label className="panel milestone">
         Personal milestones (one per line, up to 30)
         <textarea
           placeholder="Moved into my first apartment…"
@@ -151,7 +155,7 @@ export default function Review() {
             })
           }
         />
-      </label>
+      </label>}
     </>
   );
 }
