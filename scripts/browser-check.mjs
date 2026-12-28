@@ -16,7 +16,9 @@ await page
   .getByRole("button", { name: "Build my year", exact: false })
   .first()
   .click();
-await page.getByLabel("Your name").fill("Alex");
+await page.getByLabel("Display name or nickname").fill("Alex");
+await page.getByRole("button",{name:"Skip for now"}).click();
+await page.getByRole("tab",{name:/App recaps/}).click();
 await page.getByLabel("App or source").fill("Music");
 await page.getByLabel("Highlight label").fill("Listening time");
 await page.getByLabel("Value", { exact: true }).fill("42,860");
@@ -24,8 +26,9 @@ await page.getByLabel("Unit (optional)").fill("minutes");
 await page.getByRole("button", { name: "Add highlight", exact: true }).click();
 await page.waitForTimeout(700);
 await page.reload();
-await page.getByRole("button", { name: /Resume your/ }).click();
-await page.getByRole("button", { name: "Review highlights" }).click();
+await page.getByRole("button", { name: /Resume / }).click();
+await page.getByRole("button", { name: "Shape my chapters" }).click();
+await page.getByRole("tab",{name:/App highlights/}).click();
 await page.getByLabel("Value", { exact: true }).fill("43,000");
 await page.getByRole("button", { name: "Hide highlight", exact: true }).click();
 await page.getByRole("button", { name: "Show highlight", exact: true }).click();
@@ -36,6 +39,7 @@ await page.getByRole("button", { name: "Reveal my yearbook" }).click();
 await page.keyboard.press("ArrowRight");
 await page.getByText("43,000", { exact: false }).waitFor();
 await page.getByRole("button", { name: "Save my yearbook" }).click();
+await page.getByRole("radio",{name:/43,000/}).check();
 await page.getByRole("img", { name: /PNG export preview/ }).waitFor();
 const [png] = await Promise.all([
   page.waitForEvent("download"),
@@ -56,7 +60,7 @@ await page.getByRole("button", { name: "Close local data" }).click();
 await page.reload();
 console.log(
   "resume count after deletion",
-  await page.getByRole("button", { name: /Resume your/ }).count(),
+  await page.getByRole("button", { name: /Resume / }).count(),
 );
 await page.setViewportSize({ width: 390, height: 844 });
 await page.emulateMedia({ reducedMotion: "reduce" });

@@ -19,6 +19,8 @@ const image = await page.evaluate(() => {
   return c.toDataURL().split(",")[1];
 });
 await page.getByRole("button", { name: "Build my year" }).first().click();
+await page.getByRole("button",{name:"Skip for now"}).click();
+await page.getByRole("tab",{name:/App recaps/}).click();
 await page.getByRole("tab", { name: "Screenshots" }).click();
 await page
   .getByLabel("Upload screenshots")
@@ -33,7 +35,8 @@ const text = await page.getByLabel("Extracted text").inputValue();
 console.log("OCR result", text);
 assert.match(text, /42860/);
 await page.getByRole("button", { name: /\+ 42860 minutes/ }).click();
-await page.getByRole("button", { name: "Review highlights" }).click();
+await page.getByRole("button", { name: "Shape my chapters" }).click();
+await page.getByRole("tab",{name:/App highlights/}).click();
 assert.equal(
   await page.getByLabel("I’ve checked this highlight").isChecked(),
   false,

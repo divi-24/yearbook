@@ -17,7 +17,7 @@ describe("validated yearbooks", () => {
     expect(safeUrl.safeParse("https://example.com/recap").success).toBe(true);
   });
   it("rejects unknown versions, unlimited names and malformed images", () => {
-    expect(bookSchema.safeParse({ ...newBook(), version: 2 }).success).toBe(
+    expect(bookSchema.safeParse({ ...newBook(), version: 99 }).success).toBe(
       false,
     );
     expect(
