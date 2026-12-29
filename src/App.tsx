@@ -15,15 +15,15 @@ import {
 } from "lucide-react";
 import Hero from "./components/hero/Hero";
 import { Button } from "./components/ui/Button";
-import {lazy,Suspense} from "react";
+import { lazy, Suspense } from "react";
 import Personal from "./features/personal/Personal";
 import Sample from "./components/hero/Sample";
-import {hasContent} from "./lib/story-templates";
+import { hasContent } from "./lib/story-templates";
 import Collect from "./features/import/Collect";
 import Review from "./features/review/Review";
 import Themes from "./features/themes/Themes";
-const Viewer=lazy(()=>import("./features/yearbook/Viewer"));
-const Export=lazy(()=>import("./features/export/Export"));
+const Viewer = lazy(() => import("./features/yearbook/Viewer"));
+const Export = lazy(() => import("./features/export/Export"));
 import { useBook } from "./lib/store";
 import {
   bookSchema,
@@ -34,7 +34,14 @@ import {
 } from "./lib/validation/schema";
 import { db, readDrafts, saveDraft } from "./lib/storage";
 gsap.registerPlugin(useGSAP);
-const steps = ["personal","collect", "review", "themes", "viewer", "export"] as const;
+const steps = [
+  "personal",
+  "collect",
+  "review",
+  "themes",
+  "viewer",
+  "export",
+] as const;
 export default function App() {
   const {
     book,
@@ -43,11 +50,15 @@ export default function App() {
     notice,
     setBook,
     go: changeScreen,
-    notify,undoAction,undo,
+    notify,
+    undoAction,
+    undo,
   } = useBook();
   const [drafts, setDrafts] = useState<Book[]>([]);
   const [saved, setSaved] = useState("");
-  const [collectionMode,setCollectionMode]=useState<"memories"|"apps">("memories");
+  const [collectionMode, setCollectionMode] = useState<"memories" | "apps">(
+    "memories",
+  );
   const [initialCategory, setInitialCategory] = useState<
     (typeof categories)[number]
   >(categories[0]);
@@ -100,7 +111,7 @@ export default function App() {
     if (!notice) return;
     const timer = setTimeout(() => notify(""), 6000);
     return () => clearTimeout(timer);
-  }, [notice, notify,undoAction]);
+  }, [notice, notify, undoAction]);
   useGSAP(
     () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -123,7 +134,7 @@ export default function App() {
         { y: 14, opacity: 0, duration: 0.4, stagger: 0.06 },
       );
     },
-    { scope: shell, dependencies: [screen] },
+    { scope: shell, dependencies: [screen], revertOnUpdate: true },
   );
   useEffect(() => {
     if (screen !== "home") heading.current?.focus();
@@ -149,6 +160,7 @@ export default function App() {
     return () => {
       root.removeEventListener("pointerover", over);
       root.removeEventListener("pointerout", out);
+      gsap.killTweensOf(root.querySelectorAll(".button, .category-tile"));
     };
   }, []);
   function start() {
@@ -172,15 +184,21 @@ export default function App() {
       );
       return;
     }
-    if (
-      screen === "review" &&
-      !hasContent(book)
-    ) {
-      notify("Add a memory, a description of your year, or a confirmed highlight.");
+    if (screen === "review" && !hasContent(book)) {
+      notify(
+        "Add a memory, a description of your year, or a confirmed highlight.",
+      );
       return;
     }
     setBook(parsed.data, sample);
-    go(steps[Math.min(steps.indexOf(screen as (typeof steps)[number]) + 1, steps.length-1)]);
+    go(
+      steps[
+        Math.min(
+          steps.indexOf(screen as (typeof steps)[number]) + 1,
+          steps.length - 1,
+        )
+      ],
+    );
   }
   async function removeAll() {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -190,7 +208,7 @@ export default function App() {
     setBook(newBook());
     changeScreen("home");
     setConfirmDelete(false);
-    notify("All local drafts and screenshots deleted.");
+    notify("All local drafts, photos and screenshots deleted.");
   }
   return (
     <div ref={shell}>
@@ -264,8 +282,11 @@ export default function App() {
                     go("collect");
                   }}
                 >
-                  ↳ Resume {drafts[0].name||"your"} {drafts[0].year} edition{" "}
-                  <span>({drafts[0].highlights.length} highlights · {drafts[0].memories.length} memories)</span>
+                  ↳ Resume {drafts[0].name || "your"} {drafts[0].year} edition{" "}
+                  <span>
+                    ({drafts[0].highlights.length} highlights ·{" "}
+                    {drafts[0].memories.length} memories)
+                  </span>
                 </button>
               )}
             </div>
@@ -342,7 +363,7 @@ export default function App() {
               </button>
             </div>
           </section>
-          <Sample open={sampleStart} start={start}/>
+          <Sample open={sampleStart} start={start} />
           <section className="how-section" id="how-it-works">
             <span className="eyebrow">NO COMPLICATED PLOT TWISTS.</span>
             <h2>Your year, in three little steps.</h2>
@@ -382,8 +403,12 @@ export default function App() {
             <button className="back-link" onClick={() => go("home")}>
               <ArrowLeft size={17} /> Home
             </button>
-            <span className={`save-status ${saved==='Not saved'?'save-error':''}`} role="status">
-              <span className="status-dot"/>{sample ? "Fictional sample · not saved" : saved}
+            <span
+              className={`save-status ${saved === "Not saved" ? "save-error" : ""}`}
+              role="status"
+            >
+              <span className="status-dot" />
+              {sample ? "Fictional sample · not saved" : saved}
             </span>
           </div>
           <nav className="step-nav" aria-label="Yearbook creation steps">
@@ -394,21 +419,43 @@ export default function App() {
                 onClick={() => go(s)}
               >
                 <span>{i + 1}</span>
-                {["Identity","Collect", "Chapters", "Style", "Read", "Export"][i]}
+                {
+                  [
+                    "Identity",
+                    "Collect",
+                    "Chapters",
+                    "Style",
+                    "Read",
+                    "Export",
+                  ][i]
+                }
               </button>
             ))}
           </nav>
-          <Suspense fallback={<div className="panel empty" role="status">Opening your yearbook…</div>}>{screen === "personal" ? <Personal/> : screen === "collect" ? (
-            <Collect initialCategory={initialCategory} initialMode={collectionMode}/>
-          ) : screen === "review" ? (
-            <Review />
-          ) : screen === "themes" ? (
-            <Themes />
-          ) : screen === "viewer" ? (
-            <Viewer />
-          ) : (
-            <Export />
-          )}</Suspense>
+          <Suspense
+            fallback={
+              <div className="panel empty" role="status">
+                Opening your yearbook…
+              </div>
+            }
+          >
+            {screen === "personal" ? (
+              <Personal />
+            ) : screen === "collect" ? (
+              <Collect
+                initialCategory={initialCategory}
+                initialMode={collectionMode}
+              />
+            ) : screen === "review" ? (
+              <Review />
+            ) : screen === "themes" ? (
+              <Themes />
+            ) : screen === "viewer" ? (
+              <Viewer />
+            ) : (
+              <Export />
+            )}
+          </Suspense>
           <div className="flow-actions">
             <Button
               onClick={() => go(steps[Math.max(0, steps.indexOf(screen) - 1)])}
@@ -418,13 +465,15 @@ export default function App() {
             </Button>
             {screen !== "export" && (
               <Button className="blue" onClick={next}>
-                {screen === "personal" ? "Start collecting" : screen === "collect"
-                  ? "Shape my chapters"
-                  : screen === "review"
-                    ? "Choose your style"
-                    : screen === "themes"
-                      ? "Reveal my yearbook"
-                      : "Save my yearbook"}{" "}
+                {screen === "personal"
+                  ? "Start collecting"
+                  : screen === "collect"
+                    ? "Shape my chapters"
+                    : screen === "review"
+                      ? "Choose your style"
+                      : screen === "themes"
+                        ? "Reveal my yearbook"
+                        : "Save my yearbook"}{" "}
                 <ArrowUpRight size={18} />
               </Button>
             )}
@@ -441,7 +490,12 @@ export default function App() {
       {notice && (
         <div className="toast" role="status">
           <ShieldCheck size={20} />
-          <span>{notice}</span>{undoAction&&<button className="undo-button" onClick={undo}>Undo</button>}
+          <span>{notice}</span>
+          {undoAction && (
+            <button className="undo-button" onClick={undo}>
+              Undo
+            </button>
+          )}
           <button aria-label="Dismiss notification" onClick={() => notify("")}>
             ×
           </button>
@@ -478,7 +532,8 @@ export default function App() {
                     setManage(false);
                   }}
                 >
-                  {d.name || "Your"} {d.year} · {d.highlights.length} highlights · {d.memories.length} memories
+                  {d.name || "Your"} {d.year} · {d.highlights.length} highlights
+                  · {d.memories.length} memories
                 </button>
                 <button
                   aria-label="Delete draft"
@@ -529,7 +584,8 @@ export default function App() {
             {confirmDelete ? (
               <div className="warning">
                 <p>
-                  Permanently delete all drafts and screenshots in this browser?
+                  Permanently delete all drafts, photos and screenshots in this
+                  browser?
                 </p>
                 <Button
                   onClick={() =>

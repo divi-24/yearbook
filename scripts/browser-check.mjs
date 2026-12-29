@@ -17,8 +17,8 @@ await page
   .first()
   .click();
 await page.getByLabel("Display name or nickname").fill("Alex");
-await page.getByRole("button",{name:"Skip for now"}).click();
-await page.getByRole("tab",{name:/App recaps/}).click();
+await page.getByRole("button", { name: "Skip for now" }).click();
+await page.getByRole("tab", { name: /App recaps/ }).click();
 await page.getByLabel("App or source").fill("Music");
 await page.getByLabel("Highlight label").fill("Listening time");
 await page.getByLabel("Value", { exact: true }).fill("42,860");
@@ -28,7 +28,7 @@ await page.waitForTimeout(700);
 await page.reload();
 await page.getByRole("button", { name: /Resume / }).click();
 await page.getByRole("button", { name: "Shape my chapters" }).click();
-await page.getByRole("tab",{name:/App highlights/}).click();
+await page.getByRole("tab", { name: /App highlights/ }).click();
 await page.getByLabel("Value", { exact: true }).fill("43,000");
 await page.getByRole("button", { name: "Hide highlight", exact: true }).click();
 await page.getByRole("button", { name: "Show highlight", exact: true }).click();
@@ -36,10 +36,11 @@ await page.getByRole("button", { name: "Choose your style" }).click();
 await page.getByRole("button", { name: /Afterhours/ }).click();
 await page.getByRole("button", { name: /Roast/ }).click();
 await page.getByRole("button", { name: "Reveal my yearbook" }).click();
+await page.locator(".composed-page").waitFor();
 await page.keyboard.press("ArrowRight");
 await page.getByText("43,000", { exact: false }).waitFor();
 await page.getByRole("button", { name: "Save my yearbook" }).click();
-await page.getByRole("radio",{name:/43,000/}).check();
+await page.getByRole("radio", { name: /43,000/ }).check();
 await page.getByRole("img", { name: /PNG export preview/ }).waitFor();
 const [png] = await Promise.all([
   page.waitForEvent("download"),

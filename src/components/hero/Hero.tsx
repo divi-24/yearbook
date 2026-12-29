@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Headphones, Code2 } from "lucide-react";
 import gsap from "gsap";
+import { useMediaQuery } from "../../lib/motion";
 const Scene = lazy(() => import("./Scene"));
 class SceneBoundary extends Component<
   { children: ReactNode },
@@ -25,9 +26,10 @@ class SceneBoundary extends Component<
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const small = useMediaQuery("(max-width: 1200px)");
   useEffect(() => {
-    if (!active || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
+    if (!active || reduced || small) return;
     const el = ref.current!;
     const context = gsap.context(() => {
       gsap.to(el, {
@@ -57,7 +59,7 @@ export default function Hero() {
       context.revert();
       gsap.killTweensOf(el);
     };
-  }, [active]);
+  }, [active, reduced, small]);
   useEffect(() => {
     const observer = new IntersectionObserver(([e]) =>
       setActive(e.isIntersecting && !document.hidden),
@@ -103,7 +105,9 @@ export default function Hero() {
       </div>
       <div className="scene-layer" aria-hidden="true">
         <SceneBoundary>
-          <Suspense fallback={null}>{active && <Scene />}</Suspense>
+          <Suspense fallback={null}>
+            {active && !small && <Scene reduced={reduced} />}
+          </Suspense>
         </SceneBoundary>
       </div>
       <div className="recap-card food-card">

@@ -1,60 +1,73 @@
-# Yearbook
+# Yearbook — a life in chapters
 
-A private, browser-only annual recap builder, built with React, Vite, TypeScript, Tailwind, GSAP, React Three Fiber / Drei, Zustand, Zod, Dexie and Tesseract.js. No accounts, API keys, backend, analytics, or paid services.
+A private, browser-only keepsake builder. Make a personal yearbook from memories, photos, milestones and optional app recaps. No account, backend, analytics, API keys or paid services.
 
-## Run locally
+## Run
 
-Use Node 22.12+ (verified with Node 24).
+Node 22.12+; verified with Node 24.
 
 ```sh
 npm ci
-npm run dev
+npm run dev          # http://localhost:5173
+npm run build        # TypeScript + production bundle
+npm run preview
+npm test
 ```
 
-Open http://localhost:5173. The lockfile pins dependencies; `.npmrc` enables the install mode used for this project.
+The existing lockfile and `.npmrc` retain the project's installation settings.
 
-```sh
-npm run build       # TypeScript checks and production bundle
-npm run preview     # serve the production build
-npm test            # schema, story and IndexedDB tests
-```
+## The journey
 
-## What works
+1. **Identity (skippable):** nickname, locally compressed avatar with position/zoom controls, a one-line description, interests, word of the year and accessible accent presets. An optional opening note and live cover preview.
+2. **Collect:** eight optional memory prompts, editable text/photos/captions, duplicate/hide/remove and undo. App recaps remain available through manual entry, validated screenshot uploads, local English OCR and clearly labelled HTTP(S) bookmarks. Personal-only yearbooks work without screenshots.
+3. **Chapters:** reorder with accessible up/down controls, hide/show, rename and edit chapter captions beside a preview. Review confirmed facts and unconfirmed OCR suggestions in a separate section. Only usable content generates chapters. Achievements come exclusively from explicit milestones or “Something I’m proud of” memories; no inferred awards, scores or rankings.
+4. **Style:** Editorial, Scrapbook and Afterhours, three caption tones, and an optional game-inspired layer with chapter cards, collection numbers and side-quest details.
+5. **Read:** personalised cover, opening note, recap cards, memories, achievements, reflections and closing. Chapter selector, keyboard navigation, touch swipes, visible previous/next controls and pausable autoplay. Autoplay pauses when the tab is hidden.
+6. **Export:** choose a single card for a 1080 × 1920 Story or 1080 × 1080 square, or choose cards/chapters for an adaptive two-column poster. Fonts and photos finish loading before rendering; the preview and downloaded PNG use the same blob. JSON is a complete portable backup, including images.
 
-- Responsive reference-inspired homepage, fictional sample, rounded 3D hero cards with crisp DOM text, animated chrome asterisk, CSS fallback, reduced motion and offscreen rendering suspension.
-- Complete collect → review → style → viewer → export workflow. Category tiles select the relevant collection category.
-- Manual highlights, decoded/size-limited PNG/JPEG/WebP uploads, editable English OCR text and explicitly unconfirmed suggestions. The optional OCR worker, WASM and English model are bundled and served locally; images never leave the browser.
-- Safe HTTP(S) bookmarks, labelled as bookmarks. No automatic integrations or authenticated scraping.
-- Editable facts, categories and captions; confirmation, visibility, duplicate hints, personal milestones, consistent year validation.
-- Three themes, three local-template tones, keyboard chapter navigation, optional pausable autoplay.
-- IndexedDB drafts, resume/delete, JSON backup and validated import. Drafts belong to the current browser and can be lost when browser data is cleared.
-- Deterministic 1080 × 1920 Story, 1080 × 1080 square, and variable-height combined poster PNGs. The preview is generated from the exact export canvas. Story uses the first three visible facts; square uses the first; poster contains all visible facts and milestones. Hide/reorder by editing your collected highlights (delete and re-add to change order).
+Drafts and uploads live in this browser's IndexedDB. Resume the latest named edition from the homepage, or select/import/delete drafts through **Your local data**. Browser storage can be cleared or run out of space; save feedback reports failures and JSON provides a backup. Photos are resized to at most 1600 px and re-encoded locally, without original metadata. Screenshot originals remain available for OCR.
+
+## Migration
+
+The current JSON schema is **version 2**. `bookSchema` accepts and validates v1 files/drafts, preserving their IDs, years, facts, screenshots, milestones and timestamps while supplying defaults for new personal fields. Existing IndexedDB rows migrate on read and are saved as v2 on the next edit. No storage reset is required. Unknown versions and malformed values are rejected. JSON imports create a new local draft rather than overwriting another edition.
 
 ## Verification
 
-The following browser scripts require the dev server to be running:
+Run the dev server first, then:
 
 ```sh
 npx playwright install chromium
-node scripts/browser-check.mjs
-node scripts/ocr-check.mjs
-node scripts/export-check.mjs
+node scripts/browser-check.mjs      # original manual flow + downloads/deletion
+node scripts/ocr-check.mjs          # real local worker OCR and fact confirmation
+node scripts/personal-check.mjs     # personal-only flow, photos, crop, undo, persistence
+node scripts/migration-check.mjs    # browser v1 draft/JSON migration
+node scripts/export-v2-check.mjs    # 15 export cases + 100-highlight poster
+node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
 ```
 
-Verified in Chromium: desktop 1440px and mobile 390px, manual creation, editing/hiding, theme/tone changes, keyboard chapter navigation, reload/resume, PNG/JSON downloads, deletion, screenshot upload and real worker OCR with review/confirmation. No runtime errors in these checks. The export check renders all nine theme/format combinations with a long name, large value and milestones. Unit tests cover validation, confirmed facts, captions and IndexedDB round trips. Temporary visual-review screenshots go to `/tmp`.
+The 12 unit tests cover validation, migration, story inclusion/order, explicit achievements, caption editing and IndexedDB round trips. Chromium browser checks cover the complete app/manual and personal-only journeys, OCR review, profile/photo persistence, chapter edits, themes, JSON backups, PNG downloads and full deletion. Layout screenshots were inspected at 360, 390, 768, 1024 and 1440 px. Export cases include long names/captions, large numbers, portrait photos, missing photos, one/many highlights, all themes and Greek/Cyrillic text. Test screenshots are written to `/tmp/yearbook-v2` and are not shipped. Test fixture images are original synthetic shapes; tests use separate browser profiles.
 
-## Deploy to Cloudflare Pages
+## Audit and design changes
 
-Deployment is intentionally not performed. Create a Pages project connected to this repository, using `npm run build` as the build command and `dist` as the output directory. Set `NODE_VERSION` to `24`. The app uses in-memory screen navigation and needs no server routes or secrets. All assets, including `/ocr`, must be served from the domain root. `_headers` supplies baseline security headers.
+The earlier review page exposed every field at once, repeated a single story layout, offered only a milestones textarea for personal content, and automatically chose the first facts for exports. The revision adds progressive editing, distinct chapter compositions, live previews, explicit export selection and clearer save/confirmation states. Mobile uses single-column editors, safe-area-aware sticky actions and static hero artwork; desktop keeps the lightweight WebGL details. Expensive viewer/export/OCR/3D code is lazy-loaded. Animation contexts and listeners are cleaned up, and offscreen/background hero work pauses.
 
-## Limits and design notes
+## Limits
 
-- OCR is English-only and best-effort. Stylised recaps may need manual entry; cancellation and manual fallback are available. Initial OCR loads roughly 15 MB of local static assets.
-- No automatic app imports, public sharing links, video export or cloud synchronization. Native file sharing is not implemented; use downloaded files.
-- Export layouts wrap text and cap displayed lines with ellipses where necessary. JSON preserves the full validated text. Exceptionally tall posters may exceed a browser's available canvas memory; hide highlights or use a smaller format.
-- The hero uses original stylised geometry and icons rather than the reference image's photorealistic objects. The share preview uses an original abstract collage. Heavy WebGL and OCR code are lazy-loaded. The Three.js chunk still produces Vite's size advisory.
-- Browser data is not encrypted; use a trusted browser profile. JSON backups can include screenshots and should be treated as personal files.
+- OCR is optional, English-only and best-effort. Stylised text needs review or manual entry. Its worker, WASM and model are bundled locally; initial OCR assets total roughly 15 MB.
+- Story and square deliberately export one selected card. Exceptionally long text is fitted or ends in an ellipsis; the exact result is visible in the preview. The poster expands to fit text and is capped at 30,000 px tall; split very large selections into multiple exports. JSON retains complete text. JSON import is limited to 50 MB.
+- Bundled Inter supports Latin, Greek and Cyrillic. Other scripts rely on available system-font coverage. Not every writing system has been verified.
+- Avatar controls support position and zoom, not freehand cropping or rotation. Memory photos use an automatic centre crop in exports. Individual memories support one photo.
+- The game-inspired mode is a restrained visual option, not a game or achievement-scoring system. Chapter reordering uses buttons rather than drag and drop.
+- Browser verification was performed in Chromium, not Safari/Firefox or on physical mobile devices. Large canvases and IndexedDB quotas depend on the device.
+- No automatic app imports, cloud sync, public share URLs, native file-sharing integration or video export. Share downloaded files. Browser data and JSON backups are not encrypted.
+- Vite still reports an advisory for the lazy-loaded Three.js chunk. No paid dependencies or services were introduced.
 
-## Structure and licences
+## Static deployment
 
-`src/components` contains shared UI and hero; `src/features` contains collection, review, themes, viewer and export; `src/lib` contains schemas, local storage, adapter contract and story templates. Asset licence notices live in [public/licenses/ASSETS.md](public/licenses/ASSETS.md). The supplied reference image is not included in the site bundle.
+Nothing has been published. For Cloudflare Pages, use `npm run build`, output directory `dist`, and `NODE_VERSION=24`. Serve from the domain root, including `/ocr` and `/licenses`. No secrets, database, server routes or authentication are needed. `public/_headers` supplies baseline security headers.
+
+## Code and assets
+
+React, TypeScript, Vite, Tailwind, Zustand, Zod, Dexie, GSAP, React Three Fiber/Drei and Tesseract.js. Feature code is under `src/features`, shared story/schema/image logic under `src/lib`, and the visual refinement layer in `src/styles/refinement.css`.
+
+Asset notices: [public/licenses/ASSETS.md](public/licenses/ASSETS.md). All photo processing stays local. Hero geometry and abstract artwork are original; fonts and Lucide icons retain their licence notices. The supplied reference image remains a reference and is not bundled into the site.

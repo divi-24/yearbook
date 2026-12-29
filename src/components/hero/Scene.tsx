@@ -15,13 +15,15 @@ function Composition({
   cards,
   width,
   height,
+  reduced,
 }: {
+  reduced: boolean;
   cards: Card[];
   width: number;
   height: number;
 }) {
   const star = useRef<Group>(null);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   useFrame(({ clock, pointer }) => {
     if (star.current && !reduced) {
       star.current.rotation.y =
@@ -42,7 +44,7 @@ function Composition({
           key={i}
           args={[c.w, c.h, 15]}
           radius={25}
-          smoothness={5}
+          smoothness={3}
           position={[
             c.x + c.w / 2 - width / 2,
             height / 2 - c.y - c.h / 2,
@@ -52,7 +54,7 @@ function Composition({
         >
           <meshStandardMaterial
             color={c.color}
-            metalness={i === 3 ? 0.12 : 0.28}
+            metalness={i === 3 ? 0.12 : 0.2}
             roughness={0.28}
           />
         </RoundedBox>
@@ -72,7 +74,7 @@ function Composition({
               key={a}
               args={[30, 150, 21]}
               radius={8}
-              smoothness={4}
+              smoothness={3}
               rotation={[0, 0, a]}
             >
               <meshStandardMaterial
@@ -87,14 +89,14 @@ function Composition({
     </>
   );
 }
-export default function Scene() {
+export default function Scene({ reduced }: { reduced: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<{
     cards: Card[];
     width: number;
     height: number;
   } | null>(null);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   useEffect(() => {
     const art = host.current?.closest(".hero-art") as HTMLElement;
     if (!art) return;
@@ -142,10 +144,10 @@ export default function Scene() {
             host.current?.closest(".hero-art")?.classList.add("webgl-ready")
           }
         >
-          <ambientLight intensity={2} />
+          <ambientLight intensity={1.6} />
           <directionalLight position={[-300, 400, 700]} intensity={3.5} />
           <directionalLight position={[400, -200, 300]} intensity={1} />
-          <Composition {...layout} />
+          <Composition {...layout} reduced={reduced} />
         </Canvas>
       )}
     </div>

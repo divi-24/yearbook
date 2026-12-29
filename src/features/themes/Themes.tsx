@@ -1,7 +1,24 @@
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { useMediaQuery } from "../../lib/motion";
 import { useBook } from "../../lib/store";
 import type { Book } from "../../lib/validation/schema";
 export default function Themes() {
   const { book, patch } = useBook();
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  useGSAP(
+    () => {
+      if (!reduced)
+        gsap.fromTo(
+          ".theme-option.selected .theme-swatch",
+          { scale: 0.97 },
+          { scale: 1, duration: 0.3, ease: "power2.out" },
+        );
+    },
+    { scope: ref, dependencies: [book.theme, reduced], revertOnUpdate: true },
+  );
   return (
     <>
       <div className="workspace-heading">
@@ -9,7 +26,7 @@ export default function Themes() {
         <h1>Same year. Your style.</h1>
         <p>Choose a visual language for your personal edition.</p>
       </div>
-      <div className="theme-grid">
+      <div className="theme-grid" ref={ref}>
         {(["editorial", "scrapbook", "afterhours"] as const).map((theme) => (
           <button
             key={theme}
@@ -32,7 +49,24 @@ export default function Themes() {
           </button>
         ))}
       </div>
-      <div className="game-mode-option"><div><span className="eyebrow">AN OPTIONAL LAYER</span><h2>A little sense of adventure.</h2><p>Chapter-select cards, collection numbers and side-quest details. Your own milestones, with no scores or rankings.</p></div><label className="toggle-label"><input type="checkbox" checked={book.gameMode} onChange={e=>patch({gameMode:e.target.checked})}/><span>Game-inspired details</span></label></div>
+      <div className="game-mode-option">
+        <div>
+          <span className="eyebrow">AN OPTIONAL LAYER</span>
+          <h2>A little sense of adventure.</h2>
+          <p>
+            Chapter-select cards, collection numbers and side-quest details.
+            Your own milestones, with no scores or rankings.
+          </p>
+        </div>
+        <label className="toggle-label">
+          <input
+            type="checkbox"
+            checked={book.gameMode}
+            onChange={(e) => patch({ gameMode: e.target.checked })}
+          />
+          <span>Game-inspired details</span>
+        </label>
+      </div>
       <h2 className="section-title">How should it read?</h2>
       <div className="tone-grid">
         {(["Wholesome", "Funny", "Roast"] as Book["tone"][]).map((tone, i) => (
