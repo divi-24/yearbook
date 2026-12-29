@@ -43,20 +43,16 @@ for (const width of [360, 390, 768, 1024, 1440]) {
 }
 await page.getByRole("button", { name: /The long way home/ }).click();
 const before = await page.locator(".composed-page h1").textContent();
-await page
-  .locator(".swipe-story")
-  .dispatchEvent("pointerdown", {
-    pointerType: "touch",
-    clientX: 320,
-    clientY: 400,
-  });
-await page
-  .locator(".swipe-story")
-  .dispatchEvent("pointerup", {
-    pointerType: "touch",
-    clientX: 100,
-    clientY: 410,
-  });
+await page.locator(".swipe-story").dispatchEvent("pointerdown", {
+  pointerType: "touch",
+  clientX: 320,
+  clientY: 400,
+});
+await page.locator(".swipe-story").dispatchEvent("pointerup", {
+  pointerType: "touch",
+  clientX: 100,
+  clientY: 410,
+});
 assert.notEqual(await page.locator(".composed-page h1").textContent(), before);
 await page.getByRole("button", { name: "Start autoplay" }).click();
 await page.getByRole("button", { name: "Pause autoplay" }).click();
@@ -79,12 +75,12 @@ const f = await fallback.newPage({ viewport: { width: 1440, height: 1000 } });
 await f.goto("http://localhost:5173");
 await f.waitForTimeout(1600);
 assert.equal(
-  await f.locator(".blue-card strong").innerText(),
-  "Quite\na year.",
+  await f.locator(".album-front > strong").innerText(),
+  "little things.\nbig feelings.",
 );
 assert.equal(
   await f
-    .locator(".chrome-star")
+    .locator(".album-emblem")
     .evaluate((el) => getComputedStyle(el).visibility),
   "visible",
 );
@@ -94,5 +90,5 @@ await f.screenshot({
 });
 await fallback.close();
 console.log(
-  "Five homepage/selector widths, touch swipe, autoplay pause, keyboard/escape, reduced motion and WebGL fallback passed.",
+  "Five homepage/selector widths, touch swipe, autoplay pause, keyboard/escape, reduced motion and CSS artwork without WebGL passed.",
 );

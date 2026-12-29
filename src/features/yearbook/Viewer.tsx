@@ -7,6 +7,8 @@ import {
   Play,
   LayoutGrid,
   X,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { useBook } from "../../lib/store";
 import { chapters } from "../../lib/story-templates";
@@ -19,6 +21,9 @@ export default function Viewer() {
   const [playing, setPlaying] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const cinema = useRef<HTMLDivElement>(null);
+  const cinemaButton = useRef<HTMLButtonElement>(null);
+  const [immersive, setImmersive] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = Math.min(page, Math.max(0, pages.length - 1));
   function navigate(n: number) {
@@ -29,15 +34,78 @@ export default function Viewer() {
   useEffect(() => {
     if (!ref.current || matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
-    const ctx = gsap.context(() =>
-      gsap.fromTo(
+    const ctx = gsap.context(() => {
+      const timeline = gsap.timeline();
+      timeline.fromTo(
         ref.current,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
-      ),
-    );
+        { opacity: 0, y: 25, rotateY: -7, scale: 0.975 },
+        {
+          opacity: 1,
+          y: 0,
+          rotateY: 0,
+          scale: 1,
+          duration: 0.65,
+          ease: "power3.out",
+        },
+      );
+      timeline.from(
+        ".page-kicker, .cover-title, .story-page > h1, .story-subtitle, .story-facts > section, .memory-story, .achievement-card",
+        {
+          opacity: 0,
+          y: 18,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power3.out",
+        },
+        0.12,
+      );
+      timeline.from(
+        ".cover-art, .closing-art",
+        {
+          opacity: 0,
+          scale: 0.83,
+          rotation: -10,
+          duration: 0.85,
+          ease: "back.out(1.4)",
+        },
+        0.18,
+      );
+    }, ref);
     return () => ctx.revert();
   }, [current, selecting]);
+  useEffect(() => {
+    if (!immersive) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    cinemaButton.current?.focus();
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setImmersive(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const controls = Array.from(
+        cinema.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled),a[href],input,select,textarea,[tabindex="0"]',
+        ) || [],
+      ).filter((el) => el.getClientRects().length);
+      const first = controls[0],
+        last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", key);
+      cinemaButton.current?.focus({ preventScroll: true });
+    };
+  }, [immersive]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -86,7 +154,14 @@ export default function Viewer() {
       </div>
     );
   return (
-    <div className="viewer-experience">
+    <div
+      ref={cinema}
+      data-kind={pages[current]?.kind}
+      className={`viewer-experience ${immersive ? "is-immersive" : ""}`}
+      role={immersive ? "dialog" : undefined}
+      aria-modal={immersive ? true : undefined}
+      aria-label={immersive ? "Yearbook cinema view" : undefined}
+    >
       {sample && (
         <p className="sample-banner">
           FICTIONAL SAMPLE · Illustrative memories and numbers, never your data.
@@ -104,6 +179,15 @@ export default function Viewer() {
           </p>
         </div>
         <div className="row">
+          <button
+            ref={cinemaButton}
+            className="viewer-cinema-button"
+            onClick={() => setImmersive(!immersive)}
+            aria-pressed={immersive}
+          >
+            {immersive ? <Minimize2 size={15} /> : <Maximize2 size={15} />}{" "}
+            {immersive ? "Exit cinema" : "Cinema view"}
+          </button>
           <Button
             className="quiet-button"
             onClick={() => {
@@ -215,6 +299,18 @@ export default function Viewer() {
                 style={{ width: `${((current + 1) / pages.length) * 100}%` }}
               />
             </div>
+            <nav className="viewer-chapter-dots" aria-label="Jump to chapter">
+              {pages.map((chapter, index) => (
+                <button
+                  key={chapter.id}
+                  aria-label={`Read chapter ${index + 1}: ${chapter.title}`}
+                  aria-current={index === current ? true : undefined}
+                  onClick={() => navigate(index)}
+                >
+                  <span />
+                </button>
+              ))}
+            </nav>
             <p className="viewer-hint">
               Use the arrow keys, swipe, or take it one page at a time.
             </p>

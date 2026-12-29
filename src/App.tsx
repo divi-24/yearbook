@@ -2,23 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useViewportSafety } from "./lib/useViewportSafety";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import {
-  Music2,
-  Code2,
-  Sandwich,
-  Dumbbell,
-  Gamepad2,
-  Plus,
-  ArrowUpRight,
-  ArrowLeft,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
-import Hero from "./components/hero/Hero";
+import { ArrowUpRight, ArrowLeft, ShieldCheck, Trash2 } from "lucide-react";
+import Landing from "./components/landing/Landing";
 import { Button } from "./components/ui/Button";
 import { lazy, Suspense } from "react";
 import Personal from "./features/personal/Personal";
-import Sample from "./components/hero/Sample";
 import { hasContent } from "./lib/story-templates";
 import Collect from "./features/import/Collect";
 import Review from "./features/review/Review";
@@ -117,20 +105,6 @@ export default function App() {
   useGSAP(
     () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.from(".hero-copy h1 .line", {
-        y: 35,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power3.out",
-      });
-      gsap.from(".hero-art .recap-card", {
-        y: 30,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: "power3.out",
-      });
       gsap.from(
         ".workspace-heading, .collection-grid, .theme-grid, .export-grid",
         { y: 14, opacity: 0, duration: 0.4, stagger: 0.06 },
@@ -142,7 +116,11 @@ export default function App() {
     if (screen !== "home") heading.current?.focus();
   }, [screen]);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !matchMedia("(pointer: fine)").matches
+    )
+      return;
     const root = shell.current!;
     const over = (e: PointerEvent) => {
       const target = (e.target as HTMLElement).closest(
@@ -213,7 +191,10 @@ export default function App() {
     notify("All local drafts, photos and screenshots deleted.");
   }
   return (
-    <div ref={shell}>
+    <div
+      ref={shell}
+      className={`yearbook-app ${screen === "home" ? "home-world" : "studio-world"}`}
+    >
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -232,7 +213,7 @@ export default function App() {
               if (screen !== "home") go("home");
             }}
           >
-            Explore wraps
+            Your eras
           </a>
           <a
             href="#how-it-works"
@@ -251,154 +232,21 @@ export default function App() {
         </div>
       </header>
       {screen === "home" ? (
-        <main id="main">
-          <section className="hero">
-            <div className="hero-copy">
-              <span className="hero-pill">YOUR YEAR, ALL TOGETHER</span>
-              <h1>
-                <span className="line">you had a year.</span>
-                <span className="line">we brought</span>
-                <span className="line">
-                  the <em>receipts.</em>
-                </span>
-              </h1>
-              <p className="hero-subtitle">
-                All your recaps. One very you story.
-              </p>
-              <div className="hero-actions">
-                <Button className="blue" onClick={start}>
-                  Build my year <ArrowUpRight />
-                </Button>
-                <button className="text-link" onClick={sampleStart}>
-                  Try a sample
-                </button>
-              </div>
-              <p className="privacy-line">
-                Free. No signup. Your screenshots stay yours.
-              </p>
-              {drafts.length > 0 && (
-                <button
-                  className="resume-link"
-                  onClick={() => {
-                    setBook(drafts[0]);
-                    go("collect");
-                  }}
-                >
-                  ↳ Resume {drafts[0].name || "your"} {drafts[0].year} edition{" "}
-                  <span>
-                    ({drafts[0].highlights.length} highlights ·{" "}
-                    {drafts[0].memories.length} memories)
-                  </span>
-                </button>
-              )}
-            </div>
-            <Hero />
-          </section>
-          <section id="explore" className="explore">
-            <div className="explore-content">
-              <h2>Every app. Every era.</h2>
-              <p>Bring your recaps. We’ll bring them together.</p>
-              <div className="category-grid">
-                {[
-                  ["Music", Music2],
-                  ["Coding", Code2],
-                  ["Food", Sandwich],
-                  ["Fitness", Dumbbell],
-                  ["Gaming", Gamepad2],
-                  ["Add anything", Plus],
-                ].map(([label, Icon], i) => (
-                  <button
-                    className="category-tile"
-                    key={String(label)}
-                    onClick={() => {
-                      start();
-                      setCollectionMode("apps");
-                      changeScreen("collect");
-                      setInitialCategory(categories[i === 5 ? 6 : i]);
-                      notify(
-                        `Add your ${label === "Add anything" ? "personal" : String(label).toLowerCase()} highlights using screenshots or manual entry.`,
-                      );
-                    }}
-                  >
-                    <Icon size={45} strokeWidth={2.5} />
-                    <span>{String(label)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="share-demo">
-              <span className="made-to-share">
-                Made to
-                <br />
-                share <i>⤵</i>
-              </span>
-              <button
-                className="phone"
-                aria-label="Open sample yearbook"
-                onClick={sampleStart}
-              >
-                <span className="phone-camera" />
-                <span className="phone-status">
-                  9:41 <span>▰ ▰</span>
-                </span>
-                <span className="phone-brand">
-                  ✱ yearbook <span>☰</span>
-                </span>
-                <strong>
-                  My 2026
-                  <br />
-                  <em>Yearbook</em>
-                </strong>
-                <div className="phone-collage">
-                  <span>✱</span>
-                  <i>26</i>
-                  <b>
-                    what a<br />
-                    time to
-                    <br />
-                    be me.
-                  </b>
-                </div>
-                <span className="phone-footer">
-                  THE LITTLE THINGS WERE BIG.
-                </span>
-              </button>
-            </div>
-          </section>
-          <Sample open={sampleStart} start={start} />
-          <section className="how-section" id="how-it-works">
-            <span className="eyebrow">NO COMPLICATED PLOT TWISTS.</span>
-            <h2>Your year, in three little steps.</h2>
-            <div className="how-grid">
-              {[
-                [
-                  "01",
-                  "Bring your recaps.",
-                  "Upload screenshots or type in the moments that mattered. Any app, any era.",
-                ],
-                [
-                  "02",
-                  "Make it very you.",
-                  "Review your highlights, choose a look, and give your story a voice.",
-                ],
-                [
-                  "03",
-                  "Keep it forever.",
-                  "Download a beautiful yearbook. Your camera roll just got a little more personal.",
-                ],
-              ].map(([n, title, body]) => (
-                <article key={n}>
-                  <span>{n}</span>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </article>
-              ))}
-            </div>
-            <Button className="blue" onClick={start}>
-              Let’s make a year of it <ArrowUpRight size={20} />
-            </Button>
-          </section>
-        </main>
+        <Landing
+          start={start}
+          sample={sampleStart}
+          draft={drafts[0]}
+          resume={() => {
+            setBook(drafts[0]);
+            go("collect");
+          }}
+          collect={(i) => {
+            start();
+            setCollectionMode(i === 5 ? "memories" : "apps");
+            changeScreen("collect");
+            setInitialCategory(categories[i === 5 ? 6 : i]);
+          }}
+        />
       ) : (
         <main
           id="main"

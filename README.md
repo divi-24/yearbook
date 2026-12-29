@@ -16,13 +16,19 @@ npm test
 
 The existing lockfile and `.npmrc` retain the project's installation settings.
 
+## Visual experience
+
+The homepage is an interactive album: ink, lilac and acid-green art direction, a CSS cover that opens, three sample moods, a spinning record, floating keepsakes, a moving memory strip and illustrated entry points for each recap category. Mood switches affect the fictional homepage cover only. Scroll reveals progressively introduce the collection; all core content remains available without animation. Motion can be paused, respects reduced-motion preferences and pauses when the document is hidden.
+
+The reader adds layered chapter entrances, direct chapter markers and **Cinema view** with chapter-specific ambient colours. Cinema view traps keyboard focus, closes with Escape and restores scrolling and focus when closed. The original creation, storage and export flows remain intact. All new artwork is CSS and text; the homepage no longer loads the Three.js scene.
+
 ## The journey
 
 1. **Identity (skippable):** nickname, locally compressed avatar with position/zoom controls, a one-line description, interests, word of the year and accessible accent presets. An optional opening note and live cover preview.
 2. **Collect:** eight optional memory prompts, editable text/photos/captions, duplicate/hide/remove and undo. App recaps remain available through manual entry, validated screenshot uploads, local English OCR and clearly labelled HTTP(S) bookmarks. Personal-only yearbooks work without screenshots.
 3. **Chapters:** reorder with accessible up/down controls, hide/show, rename and edit chapter captions beside a preview. Review confirmed facts and unconfirmed OCR suggestions in a separate section. Only usable content generates chapters. Achievements come exclusively from explicit milestones or “Something I’m proud of” memories; no inferred awards, scores or rankings.
 4. **Style:** Editorial, Scrapbook and Afterhours, three caption tones, and an optional game-inspired layer with chapter cards, collection numbers and side-quest details.
-5. **Read:** personalised cover, opening note, recap cards, memories, achievements, reflections and closing. Chapter selector, keyboard navigation, touch swipes, visible previous/next controls and pausable autoplay. Autoplay pauses when the tab is hidden.
+5. **Read:** personalised cover, opening note, recap cards, memories, achievements, reflections and closing. Chapter selector, keyboard navigation, touch swipes, visible previous/next controls, direct chapter markers, Cinema view and pausable autoplay. Autoplay pauses when the tab is hidden.
 6. **Export:** choose a single card for a 1080 × 1920 Story or 1080 × 1080 square, or choose cards/chapters for an adaptive two-column poster. Fonts and photos finish loading before rendering; the preview and downloaded PNG use the same blob. JSON is a complete portable backup, including images.
 
 Drafts and uploads live in this browser's IndexedDB. Resume the latest named edition from the homepage, or select/import/delete drafts through **Your local data**. Browser storage can be cleared or run out of space; save feedback reports failures and JSON provides a backup. Photos are resized to at most 1600 px and re-encoded locally, without original metadata. Screenshot originals remain available for OCR.
@@ -50,13 +56,14 @@ node scripts/migration-check.mjs    # browser v1 draft/JSON migration
 node scripts/export-v2-check.mjs    # 15 export cases + 100-highlight poster
 node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
 node scripts/responsive-check.mjs   # all screens at 11 sizes, touch input, orientation, export
+node scripts/creative-check.mjs     # cover, moods, motion, cinema, keyboard and reduced motion
 ```
 
 The 12 unit tests cover validation, migration, story inclusion/order, explicit achievements, caption editing and IndexedDB round trips. Chromium browser checks cover the complete app/manual and personal-only journeys, OCR review, profile/photo persistence, chapter edits, themes, JSON backups, PNG downloads and full deletion. Layout screenshots were inspected at 360, 390, 768, 1024 and 1440 px. Export cases include long names/captions, large numbers, portrait photos, missing photos, one/many highlights, all themes and Greek/Cyrillic text. Test screenshots are written to `/tmp/yearbook-v2` and are not shipped. Test fixture images are original synthetic shapes; tests use separate browser profiles.
 
 ## Audit and design changes
 
-The earlier review page exposed every field at once, repeated a single story layout, offered only a milestones textarea for personal content, and automatically chose the first facts for exports. The revision adds progressive editing, distinct chapter compositions, live previews, explicit export selection and clearer save/confirmation states. Mobile uses single-column editors, safe-area-aware sticky actions and static hero artwork; desktop keeps the lightweight WebGL details. Expensive viewer/export/OCR/3D code is lazy-loaded. Animation contexts and listeners are cleaned up, and offscreen/background hero work pauses.
+The earlier review page exposed every field at once, repeated a single story layout, offered only a milestones textarea for personal content, and automatically chose the first facts for exports. The revision adds progressive editing, distinct chapter compositions, live previews, explicit export selection and clearer save/confirmation states. Mobile uses single-column editors and safe-area-aware sticky actions. The album homepage uses CSS artwork at every size, with touch-friendly mood and cover controls. Viewer/export/OCR code is lazy-loaded. Animation contexts, observers and listeners are cleaned up; homepage animations pause in background tabs.
 
 ## Limits
 
@@ -67,7 +74,7 @@ The earlier review page exposed every field at once, repeated a single story lay
 - The game-inspired mode is a restrained visual option, not a game or achievement-scoring system. Chapter reordering uses buttons rather than drag and drop.
 - Browser verification was performed in Chromium, not Safari/Firefox or on physical mobile devices. Large canvases and IndexedDB quotas depend on the device.
 - No automatic app imports, cloud sync, public share URLs, native file-sharing integration or video export. Share downloaded files. Browser data and JSON backups are not encrypted.
-- Vite still reports an advisory for the lazy-loaded Three.js chunk. No paid dependencies or services were introduced.
+- Vite still reports a size advisory for the main JavaScript chunk. The former Three.js scene is no longer included in the active app bundle. No paid dependencies or services were introduced.
 
 ## Static deployment
 
@@ -75,6 +82,6 @@ Nothing has been published. For Cloudflare Pages, use `npm run build`, output di
 
 ## Code and assets
 
-React, TypeScript, Vite, Tailwind, Zustand, Zod, Dexie, GSAP, React Three Fiber/Drei and Tesseract.js. Feature code is under `src/features`, shared story/schema/image logic under `src/lib`, and the visual refinement layer in `src/styles/refinement.css`.
+React, TypeScript, Vite, Tailwind, Zustand, Zod, Dexie, GSAP, React Three Fiber/Drei and Tesseract.js. Feature code is under `src/features`, shared story/schema/image logic under `src/lib`, and the visual layers in `src/styles/refinement.css`, `responsive.css` and `creative.css`. The album homepage is in `src/components/landing/Landing.tsx`.
 
 Asset notices: [public/licenses/ASSETS.md](public/licenses/ASSETS.md). All photo processing stays local. Hero geometry and abstract artwork are original; fonts and Lucide icons retain their licence notices. The supplied reference image remains a reference and is not bundled into the site.
