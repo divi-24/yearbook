@@ -83,7 +83,7 @@ export default function Export() {
         </p>
       </div>
       <div className="export-grid refined-export">
-        <section>
+        <section className="export-options-panel">
           <div className="format-options">
             {(
               [
@@ -181,6 +181,25 @@ export default function Export() {
               })}
             </div>
           </div>
+        </section>
+        <aside className="export-preview-column" data-format={format}>
+          <div className="preview-label">
+            <Image size={14} /> EXACT EXPORT PREVIEW
+          </div>
+          <div className="export-preview">
+            {preview ? (
+              <img src={preview} alt={`${format} PNG export preview`} />
+            ) : (
+              <p role={error ? "alert" : "status"}>
+                {error || "Composing your keepsake…"}
+              </p>
+            )}
+          </div>
+          <p className="fineprint">
+            Private by default. Share the downloaded file wherever you choose.
+          </p>
+        </aside>
+        <section className="export-save-panel">
           <div className="export-downloads">
             <Button
               className="blue"
@@ -211,23 +230,6 @@ export default function Export() {
             Edit chapters and visibility ↗
           </button>
         </section>
-        <aside className="export-preview-column">
-          <div className="preview-label">
-            <Image size={14} /> EXACT EXPORT PREVIEW
-          </div>
-          <div className="export-preview">
-            {preview ? (
-              <img src={preview} alt={`${format} PNG export preview`} />
-            ) : (
-              <p role={error ? "alert" : "status"}>
-                {error || "Composing your keepsake…"}
-              </p>
-            )}
-          </div>
-          <p className="fineprint">
-            Private by default. Share the downloaded file wherever you choose.
-          </p>
-        </aside>
       </div>
     </>
   );

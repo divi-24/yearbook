@@ -27,6 +27,12 @@ The existing lockfile and `.npmrc` retain the project's installation settings.
 
 Drafts and uploads live in this browser's IndexedDB. Resume the latest named edition from the homepage, or select/import/delete drafts through **Your local data**. Browser storage can be cleared or run out of space; save feedback reports failures and JSON provides a backup. Photos are resized to at most 1600 px and re-encoded locally, without original metadata. Screenshot originals remain available for OCR.
 
+## Mobile and tablet layouts
+
+Phone layouts use a compact hero collage, six-step navigation, larger touch controls, 16 px form inputs, preview shortcuts and compact theme choices. Tablet editors place previews alongside forms. Export previews appear before downloads on phones, with long posters contained in a scrollable preview. Sticky editing actions respect safe areas and move into normal document flow in landscape or when a software keyboard reduces the visual viewport. Viewer and export controls remain in normal flow.
+
+The responsive browser check covers all six screens and the homepage at 320, 360, 390, 430, 600, 768, 820, 844, 1024, 1180 and 1440 px, including portrait and landscape. It verifies overflow, primary touch targets, a Chromium touch swipe, poster downloading, preview ordering and preserved form state on rotation. Screenshots are saved under `/tmp/yearbook-responsive`. Physical-device keyboards and Safari still need device testing.
+
 ## Migration
 
 The current JSON schema is **version 2**. `bookSchema` accepts and validates v1 files/drafts, preserving their IDs, years, facts, screenshots, milestones and timestamps while supplying defaults for new personal fields. Existing IndexedDB rows migrate on read and are saved as v2 on the next edit. No storage reset is required. Unknown versions and malformed values are rejected. JSON imports create a new local draft rather than overwriting another edition.
@@ -43,6 +49,7 @@ node scripts/personal-check.mjs     # personal-only flow, photos, crop, undo, pe
 node scripts/migration-check.mjs    # browser v1 draft/JSON migration
 node scripts/export-v2-check.mjs    # 15 export cases + 100-highlight poster
 node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
+node scripts/responsive-check.mjs   # all screens at 11 sizes, touch input, orientation, export
 ```
 
 The 12 unit tests cover validation, migration, story inclusion/order, explicit achievements, caption editing and IndexedDB round trips. Chromium browser checks cover the complete app/manual and personal-only journeys, OCR review, profile/photo persistence, chapter edits, themes, JSON backups, PNG downloads and full deletion. Layout screenshots were inspected at 360, 390, 768, 1024 and 1440 px. Export cases include long names/captions, large numbers, portrait photos, missing photos, one/many highlights, all themes and Greek/Cyrillic text. Test screenshots are written to `/tmp/yearbook-v2` and are not shipped. Test fixture images are original synthetic shapes; tests use separate browser profiles.

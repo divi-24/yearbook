@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {useViewportSafety} from "./lib/useViewportSafety";
+import { useViewportSafety } from "./lib/useViewportSafety";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import {
@@ -400,7 +400,12 @@ export default function App() {
           </section>
         </main>
       ) : (
-        <main id="main" className={`workspace workspace-${screen}`} ref={heading} tabIndex={-1}>
+        <main
+          id="main"
+          className={`workspace workspace-${screen}`}
+          ref={heading}
+          tabIndex={-1}
+        >
           <div className="workspace-top">
             <button className="back-link" onClick={() => go("home")}>
               <ArrowLeft size={17} /> Home

@@ -38,7 +38,9 @@ export default function Personal() {
           Skip for now <ArrowRight size={15} />
         </button>
       </div>
-      <a className="mobile-preview-link" href="#cover-preview">See your cover preview ↘</a>
+      <a className="mobile-preview-link" href="#cover-preview">
+        See your cover preview ↘
+      </a>
       <div className="personal-layout">
         <section className="personal-editor">
           <div className="editor-section">
