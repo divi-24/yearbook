@@ -17,7 +17,7 @@ export default function ChapterEditor() {
     patch({ chapterOrder: order });
   }
   return (
-    <div className="chapter-editor-layout">
+    <><a className="mobile-preview-link" href="#chapter-preview">See this chapter’s preview ↘</a><div className="chapter-editor-layout">
       <section>
         <div className="section-caption">
           <h2>The table of contents.</h2>
@@ -145,7 +145,7 @@ export default function ChapterEditor() {
           remove them at any time.
         </p>
       </section>
-      <aside className="live-preview chapter-live-preview">
+      <aside className="live-preview chapter-live-preview" id="chapter-preview">
         <div className="preview-label">
           <span className="status-dot" />{" "}
           {chapter?.hidden ? "HIDDEN FROM YOUR YEARBOOK" : "CHAPTER PREVIEW"}
@@ -160,6 +160,6 @@ export default function ChapterEditor() {
           />
         )}
       </aside>
-    </div>
+    </div></>
   );
 }

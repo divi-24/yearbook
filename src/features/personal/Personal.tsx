@@ -38,6 +38,7 @@ export default function Personal() {
           Skip for now <ArrowRight size={15} />
         </button>
       </div>
+      <a className="mobile-preview-link" href="#cover-preview">See your cover preview ↘</a>
       <div className="personal-layout">
         <section className="personal-editor">
           <div className="editor-section">
@@ -221,7 +222,7 @@ export default function Personal() {
             Start collecting <ArrowRight size={18} />
           </Button>
         </section>
-        <aside className="live-preview">
+        <aside className="live-preview" id="cover-preview">
           <div className="preview-label">
             <span className="status-dot" /> YOUR COVER, TAKING SHAPE
           </div>
