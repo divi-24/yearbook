@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import ExperienceEffects from "./components/motion/ExperienceEffects";
 import MotionControl from "./components/motion/MotionControl";
 import { downloadJSON } from "./features/export/download";
@@ -510,6 +511,7 @@ export default function App() {
           </LocalDialog>
         </div>
       )}
+      <Analytics />
     </div>
   );
 }
