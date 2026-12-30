@@ -35,9 +35,9 @@ Theme, accent and portrait changes reveal the live preview; typing does not rest
 ## The journey
 
 1. **Identity (skippable):** nickname, locally compressed avatar with position/zoom controls, a one-line description, interests, word of the year and accessible accent presets. An optional opening note and live cover preview.
-2. **Collect:** eight optional memory prompts, editable text/photos/captions, duplicate/hide/remove and undo. App recaps remain available through manual entry, validated screenshot uploads, local English OCR and clearly labelled HTTP(S) bookmarks. Personal-only yearbooks work without screenshots.
+2. **Collect:** eight optional memory prompts, each opening one focused dialog (a bottom sheet on phones). Repeated taps reopen the same entry; untouched blanks disappear on close. Text saves as you type, with optional photos/titles/captions, hide/remove and undo. Existing duplicate memories remain accessible without deleting older content. App recaps remain available through manual entry, validated screenshot uploads, local English OCR and clearly labelled HTTP(S) bookmarks. Personal-only yearbooks work without screenshots.
 3. **Chapters:** reorder with accessible up/down controls, hide/show, rename and edit chapter captions beside a preview. Review confirmed facts and unconfirmed OCR suggestions in a separate section. Only usable content generates chapters. Achievements come exclusively from explicit milestones or “Something I’m proud of” memories; no inferred awards, scores or rankings.
-4. **Style:** Editorial, Scrapbook and Afterhours, three caption tones, and an optional game-inspired layer with chapter cards, collection numbers and side-quest details.
+4. **Style:** seven looks: Editorial, Scrapbook, Afterhours, Golden, Blueprint, Pop and Cinema. Seven voices: Wholesome, Funny, Roast, Nostalgic, Cinematic, Poetic and Hype. Voice changes generated cover narration, default memory titles and captions, recap captions and closing copy; authored content and chapter overrides are preserved. The live preview switches between the cover and an actual inner page. Touch swipes, arrow buttons and keyboard arrows can change looks. An optional game-inspired layer adds chapter symbols and collection numbers.
 5. **Read:** personalised cover, opening note, recap cards, memories, achievements, reflections and closing. Chapter selector, keyboard navigation, touch swipes, visible previous/next controls, direct chapter markers, Cinema view and pausable autoplay. Autoplay pauses when the tab is hidden.
 6. **Export:** save the first visible page as a story PNG, or download every visible chapter in order as one PDF. Both capture the same `StoryPage` used in Read, including embedded fonts, cropped portraits, photos, accents, game details and page numbers. Normal pages are 1080 × 1920; long content extends the page instead of being truncated. PDF previews can be paged through before downloading. JSON backups are available under **Your local data**.
 
@@ -63,6 +63,7 @@ node scripts/browser-check.mjs      # original manual flow + downloads/deletion
 node scripts/ocr-check.mjs          # real local worker OCR and fact confirmation
 node scripts/personal-check.mjs     # personal-only flow, photos, crop, undo, persistence
 node scripts/migration-check.mjs    # browser v1 draft/JSON migration
+node scripts/edition-check.mjs     # voices, focused memory editor, touch gestures
 node scripts/keepsake-check.mjs     # PNG/PDF, photos, order/visibility, theme and viewport parity
 node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
 node scripts/responsive-check.mjs   # all screens at 11 sizes, touch input, orientation, export
@@ -71,7 +72,7 @@ node scripts/studio-check.mjs       # identity/theme live previews, navigation a
 node scripts/motion-check.mjs       # GSAP transitions, FLIP, live reduced motion and rapid navigation
 ```
 
-The 12 unit tests cover validation, migration, story inclusion/order, explicit achievements, caption editing and IndexedDB round trips. Chromium browser checks cover the complete app/manual and personal-only journeys, OCR review, profile/photo persistence, chapter edits, themes, JSON backups, PNG downloads and full deletion. Layout screenshots were inspected at 360, 390, 768, 1024 and 1440 px. Export cases include long names/captions, large numbers, portrait photos, missing photos, one/many highlights, all themes and Greek/Cyrillic text. Test screenshots are written to `/tmp/yearbook-v2` and are not shipped. Test fixture images are original synthetic shapes; tests use separate browser profiles.
+The 17 unit tests cover validation, migration, story inclusion/order, explicit achievements, caption editing and IndexedDB round trips. Chromium browser checks cover the complete app/manual and personal-only journeys, OCR review, profile/photo persistence, chapter edits, themes, JSON backups, PNG downloads and full deletion. Layout screenshots were inspected at 360, 390, 768, 1024 and 1440 px. Export cases include long names/captions, large numbers, portrait photos, missing photos, one/many highlights, all themes and Greek/Cyrillic text. Test screenshots are written to `/tmp/yearbook-v2` and are not shipped. Test fixture images are original synthetic shapes; tests use separate browser profiles.
 
 ## Audit and design changes
 

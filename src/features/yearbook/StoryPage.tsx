@@ -1,3 +1,4 @@
+import { voiceCopy } from "../../lib/story-templates/voices";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, Compass, Flag, BookOpen, Sparkles } from "lucide-react";
 import { accentColor, type Book } from "../../lib/validation/schema";
@@ -39,6 +40,7 @@ export default function StoryPage({
   return (
     <article
       className={`story-page composed-page theme-${book.theme} chapter-${c.kind} ${book.gameMode ? "game-details" : ""} ${compact ? "compact-story" : ""}`}
+      data-voice={book.tone}
       style={{ "--story-accent": accentColor(book) } as CSSProperties}
     >
       <header className="page-masthead">
@@ -78,6 +80,7 @@ export default function StoryPage({
             <span className="cover-small">THIS WAS</span>
             <h1>{c.title}</h1>
             <p>{c.subtitle}</p>
+            {c.narration && <p className="story-voice-note">{c.narration}</p>}
           </div>
           <div className="cover-art">
             <span className="cover-orbit" aria-hidden="true" />
@@ -110,6 +113,7 @@ export default function StoryPage({
               {c.subtitle}
             </p>
           )}
+          {c.narration && <p className="story-voice-note">{c.narration}</p>}
           {c.highlights.length > 0 && (
             <div className="story-facts collectible-grid">
               {c.highlights.map((h, i) => (
@@ -141,7 +145,7 @@ export default function StoryPage({
               {m.text.trim() && <p className="memory-prose">{m.text}</p>}
               {c.kind === "achievement" && (
                 <span className="achievement-note">
-                  <Flag size={15} /> A milestone you chose to celebrate.
+                  <Flag size={15} /> {voiceCopy[book.tone].milestoneNote}
                 </span>
               )}
             </div>

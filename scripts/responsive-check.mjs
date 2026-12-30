@@ -50,6 +50,8 @@ async function checkLayout(label) {
       elements
         .filter((el) => {
           const r = el.getBoundingClientRect();
+          const carousel = el.closest(".edition-look-grid");
+          if (carousel && getComputedStyle(carousel).overflowX === "auto") return el.scrollWidth > el.clientWidth + 2;
           return (
             r.width > 0 &&
             (r.left < -1 ||

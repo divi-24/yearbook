@@ -230,3 +230,75 @@ describe("v2 personal editions", () => {
     ).toBe(false);
   });
 });
+
+import { themeIds, toneIds } from "../src/lib/edition-presets";
+import { openMemoryPrompt } from "../src/lib/memory-prompts";
+import { prompts } from "../src/lib/validation/schema";
+
+describe("looks and voices", () => {
+  it("persists every look and voice without breaking older editions", async () => {
+    for (const theme of themeIds) {
+      for (const tone of toneIds) {
+        const b = { ...newBook(), theme, tone };
+        expect(bookSchema.parse(JSON.parse(JSON.stringify(b)))).toEqual(b);
+      }
+    }
+    const b = { ...newBook(), theme: "cinema" as const, tone: "Poetic" as const };
+    await saveDraft(b);
+    expect((await readDrafts()).find((draft) => draft.id === b.id)).toEqual(b);
+  });
+  it("changes every prompt's generated copy, cover, recap and ending for all seven voices", () => {
+    const b = sampleBook();
+    b.profile.description = "";
+    b.memories = Object.keys(prompts).map((prompt, i) => ({ id: `voice-${i}`, prompt: prompt as keyof typeof prompts, title: "", text: "My real memory.", caption: "", visible: true }));
+    const editions = toneIds.map((tone) => chapters({ ...b, tone }));
+    for (const id of ["cover", "closing", ...b.memories.map((m) => `memory:${m.id}`)]) {
+      expect(new Set(editions.map((pages) => pages.find((p) => p.id === id)!.subtitle)).size).toBe(toneIds.length);
+    }
+    expect(new Set(toneIds.map((tone) => caption(b.highlights[0], tone))).size).toBe(toneIds.length);
+    for (const tone of toneIds) {
+      const pages = chapters({ ...b, tone });
+      expect(pages.flatMap((p) => p.memories).map((m) => m.text)).toEqual(b.memories.map((m) => m.text));
+      expect(pages.flatMap((p) => p.highlights)).toEqual(b.highlights);
+    }
+  });
+  it("keeps authored titles, captions, notes and overrides while changing the generated narration", () => {
+    const b = sampleBook();
+    b.profile.description = "My own cover line.";
+    b.chapterEdits = [{ id: "closing", title: "A custom ending", subtitle: "Exactly my words", hidden: false }];
+    const original = JSON.stringify(b);
+    const narrations = new Set();
+    for (const tone of toneIds) {
+      const pages = chapters({ ...b, tone });
+      expect(pages[0].subtitle).toBe("My own cover line.");
+      narrations.add(pages[0].narration);
+      expect(pages.find((p) => p.id === "closing")?.subtitle).toBe("Exactly my words");
+      for (const m of b.memories) {
+        const page = pages.find((p) => p.id === `memory:${m.id}`)!;
+        expect(page.title).toBe(m.title);
+        expect(page.subtitle).toBe(m.caption);
+        expect(page.memories[0]).toEqual(m);
+      }
+    }
+    expect(narrations.size).toBe(7);
+    expect(JSON.stringify(b)).toBe(original);
+  });
+});
+describe("one memory per prompt", () => {
+  it("repeated activation reuses the same ID and doesn't append blanks", () => {
+    const first = openMemoryPrompt([], "quest");
+    const second = openMemoryPrompt(first.memories, "quest");
+    const third = openMemoryPrompt(second.memories, "quest");
+    expect(third.memory.id).toBe(first.memory.id);
+    expect(third.memories).toHaveLength(1);
+    expect(third.created).toBe(false);
+    expect(openMemoryPrompt(third.memories, "first").memories).toHaveLength(2);
+  });
+  it("reopens an existing written memory and retains legacy duplicates without data loss", () => {
+    const blank = openMemoryPrompt([], "remember").memory;
+    const written = { ...blank, id: "written", text: "Keep this, please." };
+    const result = openMemoryPrompt([blank, written], "remember");
+    expect(result.memory).toEqual(written);
+    expect(result.memories).toEqual([blank, written]);
+  });
+});

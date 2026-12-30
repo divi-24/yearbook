@@ -70,7 +70,7 @@ for (const width of [1440, 820, 390, 320]) {
   await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
   await page.getByRole("button", { name: /First page A story-ready PNG/ }).click();
   await page.getByAltText("First page story preview").waitFor();
-  for (const theme of ["editorial", "scrapbook", "afterhours"]) {
+  for (const theme of ["editorial", "scrapbook", "afterhours", "golden", "blueprint", "pop", "cinema"]) {
     const image = await page.evaluate(async (theme) => {
       const { useBook } = await import("/src/lib/store.ts");
       const { chapters } = await import("/src/lib/story-templates/index.ts");
@@ -88,7 +88,7 @@ for (const width of [1440, 820, 390, 320]) {
   }
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `No horizontal overflow at ${width}`);
   await page.screenshot({ path: `${output}/export-${width}.png`, fullPage: true });
-  console.log(`All three themes identical at ${width}px`);
+  console.log(`All seven themes identical at ${width}px`);
 }
 // No hidden chapters leak into exports; all-hidden and cancellation are handled.
 await page.evaluate(async () => {

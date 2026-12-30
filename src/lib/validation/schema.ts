@@ -1,3 +1,4 @@
+import { themeIds, toneIds } from "../edition-presets";
 import { z } from "zod";
 export const categories = [
   "Music and audio",
@@ -101,8 +102,8 @@ const baseFields = {
   id: z.string().min(1),
   year: z.number().int().min(1900).max(2100),
   name: z.string().max(60),
-  theme: z.enum(["editorial", "scrapbook", "afterhours"]),
-  tone: z.enum(["Wholesome", "Funny", "Roast"]),
+  theme: z.enum(themeIds),
+  tone: z.enum(toneIds),
   sources: z.array(sourceSchema).max(30),
   highlights: z.array(highlightSchema).max(100),
   milestones: z.array(z.string().max(200)).max(30),
@@ -163,7 +164,7 @@ export type Memory = z.infer<typeof memorySchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export function accentColor(book: Book) {
   return accents[book.profile.accent][
-    book.theme === "afterhours" ? "dark" : "light"
+    ["afterhours", "blueprint", "cinema"].includes(book.theme) ? "dark" : "light"
   ];
 }
 export type Highlight = z.infer<typeof highlightSchema>;

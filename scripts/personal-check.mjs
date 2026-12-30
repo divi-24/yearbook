@@ -70,6 +70,7 @@ await page
   .last()
   .click();
 await page.getByRole("button", { name: /A side quest/ }).click();
+await page.getByText("A title or a little context").click();
 await page.getByLabel("Memory title").fill("The long way home");
 await page
   .getByLabel("Your memory", { exact: true })
@@ -92,6 +93,7 @@ await page
 await page.getByRole("button", { name: "Remove memory", exact: true }).click();
 await page.getByRole("button", { name: "Undo", exact: true }).click();
 await page.getByRole("button", { name: /Something I’m proud of/ }).click();
+await page.getByText("A title or a little context").click();
 await page.getByLabel("Memory title").fill("Finished my little project");
 await page
   .getByLabel("Your memory", { exact: true })

@@ -1,48 +1,12 @@
 import {
   categories,
-  prompts,
   type Book,
   type Highlight,
   type Memory,
 } from "../validation/schema";
-const words = {
-  Wholesome: [
-    "A little piece of a year worth remembering.",
-    "A detail worth keeping.",
-    "One for the memory book.",
-    "Part of the rhythm of your year.",
-    "A moment, now a keepsake.",
-    "Your year, in your own words.",
-    "Some things are worth writing down.",
-  ],
-  Funny: [
-    "Filed under: a year well documented.",
-    "Yes, this gets its own page.",
-    "A small detail with excellent timing.",
-    "For the record, this happened.",
-    "Consider the receipt saved.",
-    "Future you may appreciate the evidence.",
-    "The footnotes deserve a little attention.",
-  ],
-  Roast: [
-    "A whole page for this? Absolutely.",
-    "The evidence has been carefully preserved.",
-    "We kept the receipt. You’re welcome.",
-    "No need to pretend you don’t remember.",
-    "This made the edit. Make of that what you will.",
-    "Your annual report has some range.",
-    "Consider this an unusually well-documented year.",
-  ],
-};
-export function caption(h: Highlight, tone: Book["tone"], index?: number) {
-  if (h.caption) return h.caption;
-  const seed =
-    index ??
-    Array.from(h.label + h.source).reduce(
-      (sum, c) => sum + c.codePointAt(0)!,
-      0,
-    );
-  return words[tone][Math.max(0, seed) % words[tone].length];
+import { voiceCopy } from "./voices";
+export function caption(h: Highlight, tone: Book["tone"], _index?: number) {
+  return h.caption || voiceCopy[tone].fact(h);
 }
 export type ChapterKind =
   | "cover"
@@ -62,8 +26,10 @@ export type Chapter = {
   memories: Memory[];
   achievements: string[];
   hidden: boolean;
+  narration?: string;
 };
 export function chapters(b: Book, includeHidden = false): Chapter[] {
+  const voice = voiceCopy[b.tone];
   const facts = b.highlights.filter(
     (h) =>
       h.confirmed &&
@@ -97,18 +63,19 @@ export function chapters(b: Book, includeHidden = false): Chapter[] {
       "cover",
       "cover",
       `${b.name ? b.name + (b.name === "My" ? "" : "’s") : "Your"} ${b.year}`,
-      b.profile.description || "A year, entirely yours.",
+      b.profile.description || voice.cover,
+      { narration: b.profile.description ? voice.cover : undefined },
     ),
   ];
   if (b.profile.openingNote.trim())
     result.push(
-      make("opening", "opening", "Before we begin.", b.profile.openingNote),
+      make("opening", "opening", voice.opening, b.profile.openingNote),
     );
   categories.forEach((category, i) => {
     const group = facts.filter((h) => h.category === category);
     if (group.length)
       result.push(
-        make(`recap:${i}`, "recap", category, "", { highlights: group }),
+        make(`recap:${i}`, "recap", category, voice.collection, { highlights: group }),
       );
   });
   memories.forEach((m) =>
@@ -122,9 +89,9 @@ export function chapters(b: Book, includeHidden = false): Chapter[] {
             : ["next", "future"].includes(m.prompt)
               ? "reflection"
               : "memory",
-        m.title.trim() || prompts[m.prompt],
-        m.caption,
-        { memories: [m] },
+        m.title.trim() || voice.memory[m.prompt][0],
+        m.caption || voice.memory[m.prompt][1],
+        { memories: [m], narration: m.caption ? voice.memory[m.prompt][1] : undefined },
       ),
     ),
   );
@@ -133,8 +100,8 @@ export function chapters(b: Book, includeHidden = false): Chapter[] {
       make(
         "milestones",
         "achievement",
-        "Things I made happen.",
-        "Milestones you chose to celebrate.",
+        voice.milestones,
+        voice.milestoneNote,
         { achievements: b.milestones.filter((m) => m.trim()) },
       ),
     );
@@ -142,8 +109,8 @@ export function chapters(b: Book, includeHidden = false): Chapter[] {
     make(
       "closing",
       "closing",
-      "The next chapter is yours.",
-      "A collection of the things you chose to remember.",
+      voice.closing,
+      voice.farewell,
     ),
   );
   const ranks = new Map(b.chapterOrder.map((id, i) => [id, i]));

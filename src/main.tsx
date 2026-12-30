@@ -20,3 +20,5 @@ import "./styles/studio.css";
 import "./styles/motion.css";
 
 import "./styles/story-export.css";
+
+import "./styles/edition-experience.css";
