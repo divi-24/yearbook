@@ -13,7 +13,7 @@ import {
   Play,
   LockKeyhole,
 } from "lucide-react";
-import { useMediaQuery } from "../../lib/motion";
+import { useMediaQuery, useMotionPreference } from "../../lib/motion";
 import type { Book } from "../../lib/validation/schema";
 import Sample from "../hero/Sample";
 const moods = [
@@ -101,8 +101,8 @@ export default function Landing({
 }) {
   const [mood, setMood] = useState(0);
   const [opened, setOpened] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const { paused, setPaused } = useMotionPreference();
+  const reduced = useMediaQuery("(prefers-reduced-motion)");
   const [away, setAway] = useState(document.hidden);
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);

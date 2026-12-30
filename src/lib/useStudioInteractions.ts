@@ -1,3 +1,4 @@
+import { useMediaQuery } from "./motion";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import type { RefObject } from "react";
@@ -6,10 +7,11 @@ export function useStudioInteractions(
   ref: RefObject<HTMLElement | null>,
   screen: string,
 ) {
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   useGSAP(
     () => {
       const root = ref.current;
-      if (!root) return;
+      if (!root || reduced) return;
       const media = gsap.matchMedia();
       media.add(
         "(prefers-reduced-motion: no-preference) and (pointer: fine)",
@@ -125,6 +127,6 @@ export function useStudioInteractions(
       );
       return () => media.revert();
     },
-    { scope: ref, dependencies: [screen], revertOnUpdate: true },
+    { scope: ref, dependencies: [screen, reduced], revertOnUpdate: true },
   );
 }

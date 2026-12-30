@@ -1,3 +1,5 @@
+import ExperienceEffects from "./components/motion/ExperienceEffects";
+import MotionControl from "./components/motion/MotionControl";
 import { downloadJSON } from "./features/export/download";
 import { useEffect, useRef, useState } from "react";
 import ScreenMotion from "./components/motion/ScreenMotion";
@@ -183,6 +185,7 @@ export default function App() {
       ref={shell}
       className={`yearbook-app ${screen === "home" ? "home-world" : "studio-world"}`}
     >
+      <ExperienceEffects screen={screen} notice={notice} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -252,13 +255,17 @@ export default function App() {
             <button className="back-link" onClick={() => go("home")}>
               <ArrowLeft size={17} /> Home
             </button>
+            <div className="workspace-utilities">
+            <MotionControl />
             <span
               className={`save-status ${saved === "Not saved" ? "save-error" : ""}`}
+              data-saving={!sample && saved === "Saving…"}
               role="status"
             >
               <span className="status-dot" />
               {sample ? "Fictional sample · not saved" : saved}
             </span>
+            </div>
           </div>
           <div className="studio-layout">
             <aside className="studio-sidebar">

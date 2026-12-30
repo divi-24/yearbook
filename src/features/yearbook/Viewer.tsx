@@ -1,3 +1,4 @@
+import { useMediaQuery } from "../../lib/motion";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import {
@@ -16,6 +17,7 @@ import { Button } from "../../components/ui/Button";
 import StorySheet from "./StorySheet";
 export default function Viewer() {
   const { book, sample, go } = useBook();
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const pages = chapters(book);
   const [page, setPage] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -32,7 +34,7 @@ export default function Viewer() {
     setSelecting(false);
   }
   useEffect(() => {
-    if (!ref.current || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    if (!ref.current || reduced)
       return;
     const ctx = gsap.context(() => {
       const timeline = gsap.timeline();
@@ -72,7 +74,7 @@ export default function Viewer() {
       );
     }, ref);
     return () => ctx.revert();
-  }, [current, selecting]);
+  }, [current, selecting, reduced]);
   useEffect(() => {
     if (!immersive) return;
     const previous = document.body.style.overflow;
@@ -136,6 +138,9 @@ export default function Viewer() {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [pages.length]);
+  useEffect(() => {
+    if (reduced) setPlaying(false);
+  }, [reduced]);
   useEffect(() => {
     if (!playing) return;
     if (current >= pages.length - 1) {
