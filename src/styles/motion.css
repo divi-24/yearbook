@@ -271,7 +271,7 @@
     0 4px 10px #46354c05;
   border-radius: 14px;
 }
-.studio-world .prompt-grid button > span {
+.studio-world .prompt-grid button > .prompt-number {
   border: 1px solid #76637a24;
   background: #ffffff4a;
   border-radius: 5px;

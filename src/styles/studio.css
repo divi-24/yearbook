@@ -647,7 +647,7 @@
   transform: translateY(-4px) rotate(-1deg);
   box-shadow: 0 7px 12px #30263012;
 }
-.studio-world .prompt-grid button > span {
+.studio-world .prompt-grid button > .prompt-number {
   grid-row: 1;
   grid-column: 1;
   font-size: 9px;

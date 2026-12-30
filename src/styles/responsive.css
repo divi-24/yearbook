@@ -1047,7 +1047,7 @@
     min-height: 58px;
     gap: 12px;
   }
-  .prompt-grid button > span {
+  .prompt-grid button > .prompt-number {
     font-size: 11px;
   }
   .memory-empty {

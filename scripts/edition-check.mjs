@@ -33,6 +33,18 @@ assert.equal(await page.evaluate(async () => (await import('/src/lib/store.ts'))
 await page.getByRole("button", { name: "Something I’m proud of", exact: true }).click();
 await page.getByLabel("Your memory", { exact: true }).fill("I finished my first project.");
 await page.getByRole("button", { name: "Done, keep it" }).click();
+// Check the card contents themselves, not just page-level overflow.
+for (const width of [320, 390, 724, 820, 1440]) {
+  await page.setViewportSize({ width, height: 1000 });
+  const collisions = await page.locator('.prompt-grid > button').evaluateAll((cards) => cards.flatMap((card) => {
+    const children = [...card.children].map((node) => ({ name: node.className.baseVal ?? node.className, rect: node.getBoundingClientRect() }));
+    return children.flatMap((a, index) => children.slice(index + 1).filter((b) =>
+      Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left) > 1 &&
+      Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top) > 1
+    ).map((b) => `${card.getAttribute('aria-label')}: ${a.name} overlaps ${b.name}`));
+  }));
+  assert.deepEqual(collisions, [], `Memory cards must not overlap at ${width}px`);
+}
 await page.screenshot({ path: `${out}/memories-desktop.png`, fullPage: true });
 await page.getByRole("button", { name: "4 Style", exact: true }).click();
 assert.equal(await page.locator('.edition-look-grid .theme-option').count(), 7);
