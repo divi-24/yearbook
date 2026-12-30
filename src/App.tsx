@@ -9,6 +9,7 @@ import { useViewportSafety } from "./lib/useViewportSafety";
 import {
   ArrowUpRight,
   ArrowLeft,
+  ArrowRight,
   ShieldCheck,
   Trash2,
   BookOpen,
@@ -349,17 +350,17 @@ export default function App() {
                   )}
                 </ScreenMotion>
               </Suspense>
-              <div className="flow-actions">
-                <Button
+              <nav className="step-navigation" aria-label="Page navigation">
+                {screen !== "personal" && <Button
+                  className="step-back"
                   onClick={() =>
                     go(steps[Math.max(0, steps.indexOf(screen) - 1)])
                   }
-                  disabled={screen === "personal"}
                 >
-                  ← Back
-                </Button>
+                  <ArrowLeft size={17} /> Back
+                </Button>}
                 {screen !== "export" && (
-                  <Button className="blue" onClick={next}>
+                  <Button className="blue step-next" onClick={next}>
                     {screen === "personal"
                       ? "Start collecting"
                       : screen === "collect"
@@ -369,11 +370,11 @@ export default function App() {
                           : screen === "themes"
                             ? "Reveal my yearbook"
                             : "Save my yearbook"}{" "}
-                    <ArrowUpRight size={18} />
+                    <ArrowRight size={18} />
                   </Button>
                 )}
-                {sample && <Button onClick={start}>Start my own</Button>}
-              </div>
+                {sample && <Button className="step-start" onClick={start}>Start my own</Button>}
+              </nav>
             </div>
           </div>
         </main>

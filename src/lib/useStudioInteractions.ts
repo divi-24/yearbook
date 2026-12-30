@@ -18,7 +18,7 @@ export function useStudioInteractions(
         (context) => {
           const cards =
             ".studio-world .prompt-grid button,.studio-world .theme-option,.studio-world .tone-grid button";
-          const magnetic = ".studio-world .flow-actions .button.blue";
+          const magnetic = ".studio-world .step-navigation .button.blue";
           const selector = `${cards},${magnetic}`;
           const motions = new Map<
             HTMLElement,

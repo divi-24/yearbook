@@ -42,6 +42,13 @@ async function checkLayout(label) {
     dimensions.body <= dimensions.width + 1,
     `${label}: horizontal overflow ${JSON.stringify(dimensions)}`,
   );
+  const navigation = page.locator(".step-navigation");
+  if (await navigation.count()) {
+    await expect(navigation).toHaveCSS("position", "static");
+    const content = await page.locator(".screen-motion").boundingBox();
+    const actions = await navigation.boundingBox();
+    assert.ok(actions.y >= content.y + content.height - 1, `${label}: navigation must follow content without covering it`);
+  }
   const clipped = await page
     .locator(
       ".step-nav button,.chapter-tools button,.format-options button,.theme-option",
@@ -153,7 +160,7 @@ await page.setViewportSize({ width: 844, height: 390 });
 await expect(page.getByLabel("Display name or nickname")).toHaveValue("Avery");
 assert.equal(
   await page
-    .locator(".flow-actions")
+    .locator(".step-navigation")
     .evaluate((el) => getComputedStyle(el).position),
   "static",
 );

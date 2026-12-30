@@ -47,7 +47,7 @@ Drafts and uploads live in this browser's IndexedDB. Resume the latest named edi
 
 ## Mobile and tablet layouts
 
-Phone layouts use a compact hero collage, six-step navigation, larger touch controls, 16 px form inputs, preview shortcuts and compact theme choices. Tablet editors place previews alongside forms. Export previews appear before downloads on phones, with long pages contained in a scrollable preview. Sticky editing actions respect safe areas and move into normal document flow in landscape or when a software keyboard reduces the visual viewport. Viewer and export controls remain in normal flow.
+Phone layouts use a compact hero collage, six-step navigation, larger touch controls, 16 px form inputs, preview shortcuts and compact theme choices. Tablet editors place previews alongside forms. Export previews appear before downloads on phones, with long pages contained in a scrollable preview. Back and Continue sit after the page content in normal document flow at every screen size. The navigation has no floating container and never covers inputs or previews; the first step omits an unnecessary disabled Back button.
 
 The responsive browser check covers all six screens and the homepage at 320, 360, 390, 430, 600, 768, 820, 844, 1024, 1180 and 1440 px, including portrait and landscape. It verifies overflow, primary touch targets, a Chromium touch swipe, PDF downloading, preview ordering and preserved form state on rotation. Screenshots are saved under `/tmp/yearbook-responsive`. Physical-device keyboards and Safari still need device testing.
 
@@ -79,7 +79,7 @@ The 17 unit tests cover validation, migration, story inclusion/order, explicit a
 
 ## Audit and design changes
 
-The earlier review page exposed every field at once, repeated a single story layout, offered only a milestones textarea for personal content, and automatically chose the first facts for exports. The revision adds progressive editing, distinct chapter compositions, live previews, explicit export selection and clearer save/confirmation states. Mobile uses single-column editors and safe-area-aware sticky actions. The album homepage uses CSS artwork at every size, with touch-friendly mood and cover controls. Viewer/export/OCR code is lazy-loaded. Animation contexts, observers and listeners are cleaned up; homepage animations pause in background tabs.
+The earlier review page exposed every field at once, repeated a single story layout, offered only a milestones textarea for personal content, and automatically chose the first facts for exports. The revision adds progressive editing, distinct chapter compositions, live previews, explicit export selection and clearer save/confirmation states. Mobile uses single-column editors and end-of-page navigation. The album homepage uses CSS artwork at every size, with touch-friendly mood and cover controls. Viewer/export/OCR code is lazy-loaded. Animation contexts, observers and listeners are cleaned up; homepage animations pause in background tabs.
 
 ## Limits
 

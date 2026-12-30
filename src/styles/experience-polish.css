@@ -88,3 +88,58 @@ html[data-motion="calm"] .memory-dialog * { animation: none !important; transiti
   html:not([data-motion="calm"]) .export-preview > img { animation: keepsake-arrive .4s ease-out both; }
 }
 html[data-motion="calm"] .yearbook-app :is(.button, .theme-option, .tone-grid button, .prompt-grid button):hover { transform: none; translate: none; scale: none; }
+/* Navigation belongs after the content, never over the fields being edited. */
+.studio-world .step-navigation {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 36px 0 0;
+  padding: 24px 0 8px;
+  border-top: 1px solid #d6cadd;
+}
+.studio-world .step-navigation > .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.studio-world .step-navigation .step-back {
+  background: transparent;
+  border: 1px solid #cfc0dc;
+  color: #715983;
+}
+.studio-world .step-navigation .step-next {
+  margin-left: auto;
+  background: #d9ff73;
+  border: 1px solid #b6cf77;
+  color: #282333;
+  box-shadow: none;
+}
+.studio-world .step-navigation .step-start {
+  background: transparent;
+  border: 0;
+  color: #715983;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .studio-world .step-navigation {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-top: 28px;
+    padding-top: 20px;
+    gap: 12px;
+  }
+  .studio-world .step-navigation > .button { min-width: 0; font-size: 12px; padding: 12px 14px; }
+  .studio-world .step-navigation .step-next { width: 100%; margin: 0; }
+  .studio-world .step-navigation .step-next:first-child { grid-column: 1 / -1; }
+  .studio-world .step-navigation .step-start { grid-column: 1 / -1; justify-self: center; }
+  .yearbook-app .toast { bottom: calc(18px + env(safe-area-inset-bottom)); }
+}
