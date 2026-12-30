@@ -130,21 +130,21 @@ await cdp.send("Input.dispatchTouchEvent", {
 });
 await expect(page.locator(".composed-page h1")).not.toHaveText(before);
 await page.getByRole("button", { name: "6 Export", exact: true }).click();
-await page.getByRole("button", { name: /Collection poster/ }).click();
-await page.getByAltText("poster PNG export preview").waitFor();
+await page.getByRole("button", { name: /Whole yearbook/ }).click();
+await page.getByAltText("Yearbook PDF page 1 preview").waitFor();
 assert.ok(
   await page
     .locator(".export-preview")
     .evaluate((el) => el.clientHeight <= innerHeight * 0.7 + 1),
-  "Poster preview must be bounded",
+  "PDF preview must be bounded",
 );
-await checkLayout("poster-390x844");
+await checkLayout("pdf-390x844");
 await expect(
-  page.getByRole("button", { name: "Download PNG", exact: true }),
+  page.getByRole("button", { name: "Download yearbook PDF", exact: true }),
 ).toBeEnabled();
 const download = page.waitForEvent("download");
-await page.getByRole("button", { name: "Download PNG", exact: true }).click();
-assert.match((await download).suggestedFilename(), /poster\.png$/);
+await page.getByRole("button", { name: "Download yearbook PDF", exact: true }).click();
+assert.match((await download).suggestedFilename(), /yearbook-\d{4}\.pdf$/);
 await page.getByRole("button", { name: "1 Identity", exact: true }).click();
 await page.getByLabel("Display name or nickname").fill("Avery");
 await page.setViewportSize({ width: 844, height: 390 });
@@ -161,5 +161,5 @@ await expect(page.locator("#cover-preview")).toBeInViewport();
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(
-  "Touch swipe, poster download, bounded preview, orientation state and preview shortcut passed.",
+  "Touch swipe, PDF download, bounded preview, orientation state and preview shortcut passed.",
 );

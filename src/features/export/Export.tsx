@@ -1,249 +1,149 @@
-import { useEffect, useMemo, useState } from "react";
-import { Download, Check, Image } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Download, Check, Image, BookOpen, ArrowLeft, ArrowRight } from "lucide-react";
 import { useBook } from "../../lib/store";
-import {
-  renderExport,
-  downloadBlob,
-  downloadJSON,
-  exportCards,
-  type Format,
-} from "./canvas";
+import { canvasBlob, downloadBlob, renderPage, renderYearbookPDF } from "./page-export";
 import { chapters } from "../../lib/story-templates";
 import { Button } from "../../components/ui/Button";
+
+type Format = "story" | "pdf";
 export default function Export() {
   const { book, notify, go } = useBook();
-  const cards = useMemo(() => exportCards(book), [book]);
+  const pages = useMemo(() => chapters(book), [book]);
   const [format, setFormat] = useState<Format>("story");
-  const [selected, setSelected] = useState<string[]>(() =>
-    cards.map((c) => c.id),
-  );
-  const [single, setSingle] = useState(cards[0]?.id || "");
-  const [preview, setPreview] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(0);
+  const [preview, setPreview] = useState<{ url: string; blob: Blob }>();
+  const [preparing, setPreparing] = useState(true);
+  const [progress, setProgress] = useState<{ done: number; total: number }>();
   const [error, setError] = useState("");
-  const ids = useMemo(
-    () => (format === "poster" ? selected : [single]),
-    [format, selected, single],
-  );
+  const [retry, setRetry] = useState(0);
+  const downloadTask = useRef<AbortController | null>(null);
+  const current = format === "story" ? 0 : Math.min(page, Math.max(0, pages.length - 1));
+
   useEffect(() => {
-    let disposed = false;
+    const controller = new AbortController();
     let url = "";
-    setBusy(true);
+    setPreparing(true);
     setError("");
-    setPreview("");
-    renderExport(book, format, ids)
-      .then(
-        (c) =>
-          new Promise<Blob>((resolve, reject) =>
-            c.toBlob(
-              (b) =>
-                b
-                  ? resolve(b)
-                  : reject(
-                      Error(
-                        "This canvas is too large to export. Choose fewer cards.",
-                      ),
-                    ),
-              "image/png",
-            ),
-          ),
-      )
+    setPreview(undefined);
+    if (!pages[current]) {
+      setPreparing(false);
+      return;
+    }
+    renderPage(book, pages[current], current, pages.length, controller.signal)
+      .then(canvasBlob)
       .then((blob) => {
-        if (!disposed) {
-          url = URL.createObjectURL(blob);
-          setPreview(url);
-        }
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setPreview({ url, blob });
       })
       .catch((e) => {
-        if (!disposed)
-          setError(
-            e instanceof Error ? e.message : "Export could not be rendered.",
-          );
+        if (!controller.signal.aborted)
+          setError(e instanceof Error ? e.message : "Your preview could not be prepared. Please try again.");
       })
       .finally(() => {
-        if (!disposed) setBusy(false);
+        if (!controller.signal.aborted) setPreparing(false);
       });
     return () => {
-      disposed = true;
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [book, format, ids]);
-  function toggle(id: string) {
-    setSelected((current) =>
-      current.includes(id) ? current.filter((v) => v !== id) : [...current, id],
-    );
+  }, [book, pages, current, retry]);
+
+  useEffect(() => () => downloadTask.current?.abort(), [book]);
+
+  async function download() {
+    if (downloadTask.current) return;
+    setError("");
+    if (format === "story") {
+      if (!preview) return;
+      downloadBlob(preview.blob, `yearbook-${book.year}-story.png`);
+      notify("Your first page is ready for your story.");
+      return;
+    }
+    const controller = new AbortController();
+    downloadTask.current = controller;
+    setProgress({ done: 0, total: pages.length });
+    try {
+      const blob = await renderYearbookPDF(book, (done, total) => {
+        if (!controller.signal.aborted) setProgress({ done, total });
+      }, controller.signal);
+      downloadBlob(blob, `yearbook-${book.year}.pdf`);
+      notify("Your complete yearbook is ready to keep.");
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(e instanceof Error ? e.message : "The download failed. Please try again.");
+    } finally {
+      downloadTask.current = null;
+      if (!controller.signal.aborted) setProgress(undefined);
+    }
   }
+
+  if (!pages.length) return (
+    <div className="panel empty">
+      <h2>Your chapters are hidden.</h2>
+      <p>Show a chapter to preview and download your yearbook.</p>
+      <Button onClick={() => go("review")}>Edit chapter visibility</Button>
+    </div>
+  );
+
   return (
     <>
       <div className="workspace-heading">
         <span className="eyebrow">06 / TAKE IT WITH YOU</span>
-        <h1>
-          Made to <em>keep.</em>
-        </h1>
-        <p>
-          A page for your camera roll. A collection for your wall. Always yours.
-        </p>
+        <h1>Keep the year. <em>Share the cover.</em></h1>
+        <p>Your yearbook, exactly as you read it. A story for now. A PDF for years to come.</p>
       </div>
-      <div className="export-grid refined-export">
+      <div className="export-grid refined-export keepsake-export">
         <section className="export-options-panel">
-          <div className="format-options">
-            {(
-              [
-                ["story", "Story", "1080 × 1920"],
-                ["square", "Square", "1080 × 1080"],
-                ["poster", "Collection poster", "1080 wide · adaptive height"],
-              ] as const
-            ).map(([id, name, size]) => (
-              <button
-                className={`panel ${format === id ? "selected" : ""}`}
-                key={id}
-                onClick={() => setFormat(id)}
-                aria-pressed={format === id}
-              >
-                <span
-                  className={`format-visual format-${id}`}
-                  aria-hidden="true"
-                >
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <div className="row between">
-                  <strong>{name}</strong>
-                  {format === id && <Check size={17} />}
-                </div>
-                <span>{size}</span>
+          <div className="format-options" aria-label="What would you like to save?">
+            {([
+              ["story", "First page", "A story-ready PNG", Image],
+              ["pdf", "Whole yearbook", `${pages.length} ${pages.length === 1 ? "page" : "pages"} · PDF`, BookOpen],
+            ] as const).map(([id, name, detail, Icon]) => (
+              <button key={id} className={`panel ${format === id ? "selected" : ""}`}
+                onClick={() => setFormat(id)} aria-pressed={format === id} disabled={!!progress}>
+                <span className={`format-visual format-${id}`} aria-hidden="true"><Icon /></span>
+                <div className="row between"><strong>{name}</strong>{format === id && <Check size={17} />}</div>
+                <span>{detail}</span>
               </button>
             ))}
           </div>
-          <div className="export-selection">
-            <div className="section-caption">
-              <h2>
-                {format === "poster"
-                  ? "Build your collection."
-                  : "Choose a page."}
-              </h2>
-              <span>
-                {format === "poster"
-                  ? `${selected.length} selected`
-                  : "One card per PNG"}
-              </span>
-            </div>
-            {format === "poster" && (
-              <div className="selection-actions">
-                <button onClick={() => setSelected(cards.map((c) => c.id))}>
-                  Select all
-                </button>
-                <button onClick={() => setSelected([])}>Clear selection</button>
-              </div>
-            )}
-            <div className="export-card-list">
-              {chapters(book).map((chapter) => {
-                const group = cards.filter((c) => c.chapterId === chapter.id);
-                return (
-                  <fieldset key={chapter.id}>
-                    <legend>{chapter.title}</legend>
-                    {format === "poster" && group.length > 1 && (
-                      <label className="check">
-                        <input
-                          type="checkbox"
-                          checked={group.every((c) => selected.includes(c.id))}
-                          onChange={() =>
-                            setSelected((prev) =>
-                              group.every((c) => prev.includes(c.id))
-                                ? prev.filter(
-                                    (id) => !group.some((c) => c.id === id),
-                                  )
-                                : [
-                                    ...new Set([
-                                      ...prev,
-                                      ...group.map((c) => c.id),
-                                    ]),
-                                  ],
-                            )
-                          }
-                        />{" "}
-                        Whole chapter
-                      </label>
-                    )}
-                    {group.map((c) => (
-                      <label className="check export-choice" key={c.id}>
-                        <input
-                          type={format === "poster" ? "checkbox" : "radio"}
-                          name="export-card"
-                          checked={
-                            format === "poster"
-                              ? selected.includes(c.id)
-                              : single === c.id
-                          }
-                          onChange={() =>
-                            format === "poster" ? toggle(c.id) : setSingle(c.id)
-                          }
-                        />
-                        <span>
-                          {c.title}
-                          <small>{c.kind === "fact" ? c.label : c.kind}</small>
-                        </span>
-                      </label>
-                    ))}
-                  </fieldset>
-                );
-              })}
-            </div>
+          <div className="export-details">
+            <span className="eyebrow">{format === "story" ? "YOUR YEAR, AT FIRST GLANCE" : "EVERY CHAPTER, TOGETHER"}</span>
+            <h2>{format === "story" ? "Made for your story." : "An edition worth keeping."}</h2>
+            <p>{format === "story"
+              ? "Save the first page to your photos, then add it to your Instagram or WhatsApp story. Your design stays just as it is."
+              : "Every visible chapter, in your chosen order. Your photos, words, and page designs stay together in one PDF."}</p>
+            <div className="export-assurance"><Check size={16} /> Same design as Read</div>
+            <div className="export-assurance"><Check size={16} /> Prepared privately on your device</div>
           </div>
         </section>
         <aside className="export-preview-column" data-format={format}>
-          <div className="preview-label">
-            <Image size={14} /> EXACT EXPORT PREVIEW
+          <div className="preview-label"><Image size={14} /> {format === "story" ? "YOUR FIRST PAGE · AS IT IS" : `INSIDE YOUR PDF · PAGE ${current + 1} OF ${pages.length}`}</div>
+          <div className="export-preview" aria-busy={preparing}>
+            {preview ? <img src={preview.url} alt={format === "story" ? "First page story preview" : `Yearbook PDF page ${current + 1} preview`} />
+              : <p role="status">{preparing ? "Preparing your page…" : "Preview unavailable. Please retry below."}</p>}
           </div>
-          <div className="export-preview">
-            {preview ? (
-              <img src={preview} alt={`${format} PNG export preview`} />
-            ) : (
-              <p role={error ? "alert" : "status"}>
-                {error || "Composing your keepsake…"}
-              </p>
-            )}
-          </div>
-          <p className="fineprint">
-            Private by default. Share the downloaded file wherever you choose.
-          </p>
+          {format === "pdf" && (
+            <nav className="export-page-controls" aria-label="PDF preview pages">
+              <button aria-label="Previous PDF page" disabled={current === 0 || !!progress} onClick={() => setPage(current - 1)}><ArrowLeft size={18} /></button>
+              <span aria-live="polite">{current + 1} / {pages.length}</span>
+              <button aria-label="Next PDF page" disabled={current === pages.length - 1 || !!progress} onClick={() => setPage(current + 1)}><ArrowRight size={18} /></button>
+            </nav>
+          )}
+          <p className="fineprint">Your full page, without extra borders or a different layout.</p>
         </aside>
-        <section className="export-save-panel">
-          <div className="save-panel-heading">
-            <span>YOURS TO KEEP</span>
-            <strong>A little time capsule.</strong>
-          </div>
+        <section className="export-save-panel" aria-busy={!!progress}>
+          <div className="save-panel-heading"><span>YOURS TO KEEP</span><strong>{format === "story" ? "One page. A whole year of you." : "The whole story comes with you."}</strong></div>
           <div className="export-downloads">
-            <Button
-              className="blue"
-              disabled={busy || !preview}
-              onClick={async () => {
-                try {
-                  const blob = await (await fetch(preview)).blob();
-                  downloadBlob(blob, `yearbook-${book.year}-${format}.png`);
-                  notify("Your yearbook PNG is ready to keep.");
-                } catch {
-                  notify("Download failed. Please try again.");
-                }
-              }}
-            >
-              <Download size={18} />
-              {busy ? "Preparing…" : "Download PNG"}
-            </Button>
-            <Button className="quiet-button" onClick={() => downloadJSON(book)}>
-              Download yearbook JSON
+            <Button className="blue" disabled={preparing || !preview || !!progress} onClick={download}>
+              <Download size={18} />{progress ? `Preparing PDF · ${progress.done}/${progress.total}` : preparing ? "Preparing…" : format === "story" ? "Download first page" : "Download yearbook PDF"}
             </Button>
           </div>
-          <p className="fineprint">
-            The preview is the downloaded image. Long text may be condensed with
-            an ellipsis in small formats; the poster provides more room. JSON
-            preserves your complete text and photos.
-          </p>
-          <button className="text-link small-link" onClick={() => go("review")}>
-            Edit chapters and visibility ↗
-          </button>
+          {progress && <p className="fineprint" role="status">Preparing page {Math.min(progress.done + 1, progress.total)} of {progress.total}. Keep this page open.</p>}
+          {error && <div className="export-error" role="alert"><p>{error}</p><button onClick={() => { setError(""); setRetry((n) => n + 1); }}>Try again</button></div>}
+          <p className="fineprint">{format === "story" ? "PNG image · ready for your camera roll and stories." : "PDF document · includes every visible chapter, from first page to last."}</p>
+          <button className="text-link small-link" disabled={!!progress} onClick={() => go("review")}>Edit chapters and visibility ↗</button>
         </section>
       </div>
     </>

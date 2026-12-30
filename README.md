@@ -39,15 +39,15 @@ Theme, accent and portrait changes reveal the live preview; typing does not rest
 3. **Chapters:** reorder with accessible up/down controls, hide/show, rename and edit chapter captions beside a preview. Review confirmed facts and unconfirmed OCR suggestions in a separate section. Only usable content generates chapters. Achievements come exclusively from explicit milestones or “Something I’m proud of” memories; no inferred awards, scores or rankings.
 4. **Style:** Editorial, Scrapbook and Afterhours, three caption tones, and an optional game-inspired layer with chapter cards, collection numbers and side-quest details.
 5. **Read:** personalised cover, opening note, recap cards, memories, achievements, reflections and closing. Chapter selector, keyboard navigation, touch swipes, visible previous/next controls, direct chapter markers, Cinema view and pausable autoplay. Autoplay pauses when the tab is hidden.
-6. **Export:** choose a single card for a 1080 × 1920 Story or 1080 × 1080 square, or choose cards/chapters for an adaptive two-column poster. Fonts and photos finish loading before rendering; the preview and downloaded PNG use the same blob. JSON is a complete portable backup, including images.
+6. **Export:** save the first visible page as a story PNG, or download every visible chapter in order as one PDF. Both capture the same `StoryPage` used in Read, including embedded fonts, cropped portraits, photos, accents, game details and page numbers. Normal pages are 1080 × 1920; long content extends the page instead of being truncated. PDF previews can be paged through before downloading. JSON backups are available under **Your local data**.
 
 Drafts and uploads live in this browser's IndexedDB. Resume the latest named edition from the homepage, or select/import/delete drafts through **Your local data**. Browser storage can be cleared or run out of space; save feedback reports failures and JSON provides a backup. Photos are resized to at most 1600 px and re-encoded locally, without original metadata. Screenshot originals remain available for OCR.
 
 ## Mobile and tablet layouts
 
-Phone layouts use a compact hero collage, six-step navigation, larger touch controls, 16 px form inputs, preview shortcuts and compact theme choices. Tablet editors place previews alongside forms. Export previews appear before downloads on phones, with long posters contained in a scrollable preview. Sticky editing actions respect safe areas and move into normal document flow in landscape or when a software keyboard reduces the visual viewport. Viewer and export controls remain in normal flow.
+Phone layouts use a compact hero collage, six-step navigation, larger touch controls, 16 px form inputs, preview shortcuts and compact theme choices. Tablet editors place previews alongside forms. Export previews appear before downloads on phones, with long pages contained in a scrollable preview. Sticky editing actions respect safe areas and move into normal document flow in landscape or when a software keyboard reduces the visual viewport. Viewer and export controls remain in normal flow.
 
-The responsive browser check covers all six screens and the homepage at 320, 360, 390, 430, 600, 768, 820, 844, 1024, 1180 and 1440 px, including portrait and landscape. It verifies overflow, primary touch targets, a Chromium touch swipe, poster downloading, preview ordering and preserved form state on rotation. Screenshots are saved under `/tmp/yearbook-responsive`. Physical-device keyboards and Safari still need device testing.
+The responsive browser check covers all six screens and the homepage at 320, 360, 390, 430, 600, 768, 820, 844, 1024, 1180 and 1440 px, including portrait and landscape. It verifies overflow, primary touch targets, a Chromium touch swipe, PDF downloading, preview ordering and preserved form state on rotation. Screenshots are saved under `/tmp/yearbook-responsive`. Physical-device keyboards and Safari still need device testing.
 
 ## Migration
 
@@ -63,7 +63,7 @@ node scripts/browser-check.mjs      # original manual flow + downloads/deletion
 node scripts/ocr-check.mjs          # real local worker OCR and fact confirmation
 node scripts/personal-check.mjs     # personal-only flow, photos, crop, undo, persistence
 node scripts/migration-check.mjs    # browser v1 draft/JSON migration
-node scripts/export-v2-check.mjs    # 15 export cases + 100-highlight poster
+node scripts/keepsake-check.mjs     # PNG/PDF, photos, order/visibility, theme and viewport parity
 node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
 node scripts/responsive-check.mjs   # all screens at 11 sizes, touch input, orientation, export
 node scripts/creative-check.mjs     # cover, moods, motion, cinema, keyboard and reduced motion
@@ -80,7 +80,7 @@ The earlier review page exposed every field at once, repeated a single story lay
 ## Limits
 
 - OCR is optional, English-only and best-effort. Stylised text needs review or manual entry. Its worker, WASM and model are bundled locally; initial OCR assets total roughly 15 MB.
-- Story and square deliberately export one selected card. Exceptionally long text is fitted or ends in an ellipsis; the exact result is visible in the preview. The poster expands to fit text and is capped at 30,000 px tall; split very large selections into multiple exports. JSON retains complete text. JSON import is limited to 50 MB.
+- Read and exports share a 540 px page layout that scales to fit the screen. PNGs normally render at 2× resolution; very long chapters use a lower resolution to stay within mobile canvas limits. PDF pages contain raster artwork (text is not selectable), with one full page per visible chapter and adaptive height for long content. JSON retains editable text and original saved photos; JSON import is limited to 50 MB.
 - Bundled Inter supports Latin, Greek and Cyrillic. Other scripts rely on available system-font coverage. Not every writing system has been verified.
 - Avatar controls support position and zoom, not freehand cropping or rotation. Memory photos use an automatic centre crop in exports. Individual memories support one photo.
 - The game-inspired mode is a restrained visual option, not a game or achievement-scoring system. Chapter reordering uses buttons rather than drag and drop.

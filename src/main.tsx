@@ -18,3 +18,5 @@ import "./styles/creative.css";
 import "./styles/studio.css";
 
 import "./styles/motion.css";
+
+import "./styles/story-export.css";

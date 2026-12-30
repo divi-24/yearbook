@@ -53,18 +53,9 @@ assert.equal(
   "Entering a screen starts at the header",
 );
 await page.getByRole("button", { name: "6 Export", exact: true }).click();
-await page.getByRole("img", { name: "story PNG export preview" }).waitFor();
-const squares = await page
-  .locator(".format-poster i")
-  .evaluateAll((els) =>
-    els.map((el) => ({
-      x: el.getBoundingClientRect().x,
-      y: el.getBoundingClientRect().y,
-    })),
-  );
-assert.equal(squares[0].y, squares[1].y);
-assert.equal(squares[0].x, squares[2].x);
-assert.ok(squares[2].y > squares[0].y, "Poster icon forms two rows");
+await page.getByRole("img", { name: "First page story preview" }).waitFor();
+assert.equal(await page.locator(".format-options button").count(), 2);
+await expect(page.getByRole("button", { name: /Whole yearbook/ })).toBeVisible();
 await page.screenshot({
   path: "/tmp/yearbook-studio/final-export-desktop.png",
 });

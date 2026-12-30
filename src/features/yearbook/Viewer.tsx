@@ -13,7 +13,7 @@ import {
 import { useBook } from "../../lib/store";
 import { chapters } from "../../lib/story-templates";
 import { Button } from "../../components/ui/Button";
-import StoryPage from "./StoryPage";
+import StorySheet from "./StorySheet";
 export default function Viewer() {
   const { book, sample, go } = useBook();
   const pages = chapters(book);
@@ -263,7 +263,7 @@ export default function Viewer() {
                 touch.current = null;
               }}
             >
-              <StoryPage
+              <StorySheet
                 book={book}
                 chapter={pages[current]}
                 index={current}

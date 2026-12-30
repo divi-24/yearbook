@@ -40,19 +40,18 @@ await page.locator(".composed-page").waitFor();
 await page.keyboard.press("ArrowRight");
 await page.getByText("43,000", { exact: false }).waitFor();
 await page.getByRole("button", { name: "Save my yearbook" }).click();
-await page.getByRole("radio", { name: /43,000/ }).check();
-await page.getByRole("img", { name: /PNG export preview/ }).waitFor();
+await page.getByRole("img", { name: /First page story preview/ }).waitFor();
 const [png] = await Promise.all([
   page.waitForEvent("download"),
-  page.getByRole("button", { name: "Download PNG" }).click(),
+  page.getByRole("button", { name: "Download first page" }).click(),
 ]);
 await png.saveAs("/tmp/yearbook-export.png");
+await page.getByRole("button", { name: "Your local data" }).click();
 const [json] = await Promise.all([
   page.waitForEvent("download"),
   page.getByRole("button", { name: "Download yearbook JSON" }).click(),
 ]);
 await json.saveAs("/tmp/yearbook-export.json");
-await page.getByRole("button", { name: "Your local data" }).click();
 await page
   .getByRole("button", { name: "Delete all local data", exact: true })
   .click();

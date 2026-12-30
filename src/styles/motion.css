@@ -509,3 +509,20 @@
     display: none;
   }
 }
+
+.yearbook-app .site-footer .footer-credit {
+  display: block;
+}
+
+.footer-credit a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer-credit a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+  border-radius: 2px;
+}

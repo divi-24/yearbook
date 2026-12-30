@@ -1,3 +1,4 @@
+import { downloadJSON } from "./features/export/download";
 import { useEffect, useRef, useState } from "react";
 import ScreenMotion from "./components/motion/ScreenMotion";
 import MotionSelection from "./components/motion/MotionSelection";
@@ -372,7 +373,12 @@ export default function App() {
       )}
       <footer className="site-footer">
         <span className="wordmark small">✱ yearbook</span>
-        <p>Made for your memories. Kept on your device.</p>
+        <p className="footer-credit">
+          Made with ❤️ by{" "}
+          <a href="https://diviii.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Divi
+          </a>
+        </p>
         <button onClick={() => setManage(true)}>Your local data ↗</button>
         <span>© 2026 Yearbook</span>
       </footer>
@@ -445,6 +451,7 @@ export default function App() {
                 </button>
               </div>
             ))}
+            <Button onClick={() => downloadJSON(book)}>Download yearbook JSON</Button>
             <label className="import-json">
               Import yearbook JSON
               <input

@@ -130,21 +130,22 @@ await page.getByRole("button", { name: /A small detour/ }).click();
 await snap("memory-viewer-1440");
 await page.keyboard.press("ArrowRight");
 await page.getByRole("button", { name: "Save my yearbook" }).click();
-await page.getByRole("radio", { name: /A small detour/ }).check();
-await page.getByRole("img", { name: /PNG export preview/ }).waitFor();
+await page.getByRole("img", { name: /First page story preview/ }).waitFor();
 const [download] = await Promise.all([
   page.waitForEvent("download"),
-  page.getByRole("button", { name: "Download PNG" }).click(),
+  page.getByRole("button", { name: "Download first page" }).click(),
 ]);
 await download.saveAs("/tmp/yearbook-v2/memory-story.png");
-await page.getByRole("button", { name: /Collection poster/ }).click();
-await page.getByRole("img", { name: /PNG export preview/ }).waitFor();
+await page.getByRole("button", { name: /Whole yearbook/ }).click();
+await page.getByRole("img", { name: /Yearbook PDF page 1 preview/ }).waitFor();
 await snap("exports-1440");
+await page.getByRole("button", { name: "Your local data" }).click();
 const [backup] = await Promise.all([
   page.waitForEvent("download"),
   page.getByRole("button", { name: "Download yearbook JSON" }).click(),
 ]);
 await backup.saveAs("/tmp/yearbook-v2/backup.json");
+await page.getByRole("button", { name: "Close local data" }).click();
 const data = JSON.parse(
   await fs.readFile("/tmp/yearbook-v2/backup.json", "utf8"),
 );
