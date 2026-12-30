@@ -1,3 +1,4 @@
+import MotionSelection from "../../components/motion/MotionSelection";
 import { useRef, useState, useEffect } from "react";
 import { Upload, Plus, Link2, Trash2, ScanText } from "lucide-react";
 import { useBook } from "../../lib/store";
@@ -160,15 +161,17 @@ export default function Collect({
     <>
       <div className="workspace-heading">
         <span className="eyebrow">02 / COLLECT YOUR YEAR</span>
-        <h1>The moments, big and small.</h1>
+        <h1>
+          Keep the <em>good stuff.</em>
+        </h1>
         <p>
           A personal memory, a favourite photo, an app recap. Start anywhere.
         </p>
       </div>
-      <div
+      <MotionSelection
         className="workspace-tabs"
-        role="tablist"
-        aria-label="Collection type"
+        label="Collection type"
+        active={collection}
       >
         <button
           role="tab"
@@ -184,7 +187,7 @@ export default function Collect({
         >
           App recaps <span>{book.highlights.length}</span>
         </button>
-      </div>
+      </MotionSelection>
       {collection === "memories" ? (
         <Memories />
       ) : (

@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import ScreenMotion from "./components/motion/ScreenMotion";
+import MotionSelection from "./components/motion/MotionSelection";
+import { useStudioInteractions } from "./lib/useStudioInteractions";
 import { useViewportSafety } from "./lib/useViewportSafety";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ArrowUpRight, ArrowLeft, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowLeft,
+  ShieldCheck,
+  Trash2,
+  BookOpen,
+  LockKeyhole,
+} from "lucide-react";
 import Landing from "./components/landing/Landing";
 import { Button } from "./components/ui/Button";
 import { lazy, Suspense } from "react";
@@ -22,7 +30,22 @@ import {
   type Book,
 } from "./lib/validation/schema";
 import { db, readDrafts, saveDraft } from "./lib/storage";
-gsap.registerPlugin(useGSAP);
+const stepLabels = [
+  "Identity",
+  "Collect",
+  "Chapters",
+  "Style",
+  "Read",
+  "Export",
+];
+const stepHints = [
+  "Make it yours",
+  "Gather the moments",
+  "Shape your story",
+  "Find your feeling",
+  "Watch it unfold",
+  "Keep it forever",
+];
 const steps = [
   "personal",
   "collect",
@@ -102,47 +125,11 @@ export default function App() {
     const timer = setTimeout(() => notify(""), 6000);
     return () => clearTimeout(timer);
   }, [notice, notify, undoAction]);
-  useGSAP(
-    () => {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.from(
-        ".workspace-heading, .collection-grid, .theme-grid, .export-grid",
-        { y: 14, opacity: 0, duration: 0.4, stagger: 0.06 },
-      );
-    },
-    { scope: shell, dependencies: [screen], revertOnUpdate: true },
-  );
   useEffect(() => {
-    if (screen !== "home") heading.current?.focus();
+    if (screen !== "home") heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [screen]);
-  useEffect(() => {
-    if (
-      matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !matchMedia("(pointer: fine)").matches
-    )
-      return;
-    const root = shell.current!;
-    const over = (e: PointerEvent) => {
-      const target = (e.target as HTMLElement).closest(
-        ".button, .category-tile",
-      );
-      if (target)
-        gsap.to(target, { scale: 1.025, duration: 0.2, overwrite: true });
-    };
-    const out = (e: PointerEvent) => {
-      const target = (e.target as HTMLElement).closest(
-        ".button, .category-tile",
-      );
-      if (target) gsap.to(target, { scale: 1, duration: 0.2, overwrite: true });
-    };
-    root.addEventListener("pointerover", over);
-    root.addEventListener("pointerout", out);
-    return () => {
-      root.removeEventListener("pointerover", over);
-      root.removeEventListener("pointerout", out);
-      gsap.killTweensOf(root.querySelectorAll(".button, .category-tile"));
-    };
-  }, []);
+  useStudioInteractions(shell, screen);
   function start() {
     setInitialCategory(categories[0]);
     setBook(newBook());
@@ -206,7 +193,10 @@ export default function App() {
         >
           <span>✱</span> yearbook
         </button>
-        <nav aria-label="Main navigation">
+        <nav
+          aria-label="Main navigation"
+          className={screen !== "home" ? "studio-home-nav" : undefined}
+        >
           <a
             href="#explore"
             onClick={() => {
@@ -225,9 +215,12 @@ export default function App() {
           </a>
         </nav>
         <div className="header-actions">
-          <span className="edition">2026 EDITION</span>
-          <Button onClick={start}>
-            Build my year <ArrowUpRight size={19} />
+          <span className="edition">
+            {screen === "home" ? "2026 EDITION" : "THE YEARBOOK STUDIO"}
+          </span>
+          <Button onClick={screen === "home" ? start : () => go("viewer")}>
+            {screen === "home" ? "Build my year" : "Preview edition"}{" "}
+            <ArrowUpRight size={19} />
           </Button>
         </div>
       </header>
@@ -266,73 +259,114 @@ export default function App() {
               {sample ? "Fictional sample · not saved" : saved}
             </span>
           </div>
-          <nav className="step-nav" aria-label="Yearbook creation steps">
-            {steps.map((s, i) => (
-              <button
-                aria-current={screen === s ? "step" : undefined}
-                key={s}
-                onClick={() => go(s)}
-              >
-                <span>{i + 1}</span>
-                {
-                  [
-                    "Identity",
-                    "Collect",
-                    "Chapters",
-                    "Style",
-                    "Read",
-                    "Export",
-                  ][i]
-                }
-              </button>
-            ))}
-          </nav>
-          <Suspense
-            fallback={
-              <div className="panel empty" role="status">
-                Opening your yearbook…
+          <div className="studio-layout">
+            <aside className="studio-sidebar">
+              <div className="studio-edition-card">
+                <span className="edition-card-top">
+                  <BookOpen size={15} /> YOUR WORK IN PROGRESS
+                </span>
+                <strong>
+                  {book.year}
+                  <span>✳</span>
+                </strong>
+                <p>
+                  {book.name ? `${book.name}’s edition` : "A very you edition"}
+                </p>
+                <div className="edition-card-stats">
+                  <span>
+                    <b>{book.memories.length}</b> memories
+                  </span>
+                  <span>
+                    <b>{book.highlights.length}</b> recaps
+                  </span>
+                </div>
               </div>
-            }
-          >
-            {screen === "personal" ? (
-              <Personal />
-            ) : screen === "collect" ? (
-              <Collect
-                initialCategory={initialCategory}
-                initialMode={collectionMode}
-              />
-            ) : screen === "review" ? (
-              <Review />
-            ) : screen === "themes" ? (
-              <Themes />
-            ) : screen === "viewer" ? (
-              <Viewer />
-            ) : (
-              <Export />
-            )}
-          </Suspense>
-          <div className="flow-actions">
-            <Button
-              onClick={() => go(steps[Math.max(0, steps.indexOf(screen) - 1)])}
-              disabled={screen === "personal"}
-            >
-              ← Back
-            </Button>
-            {screen !== "export" && (
-              <Button className="blue" onClick={next}>
-                {screen === "personal"
-                  ? "Start collecting"
-                  : screen === "collect"
-                    ? "Shape my chapters"
-                    : screen === "review"
-                      ? "Choose your style"
-                      : screen === "themes"
-                        ? "Reveal my yearbook"
-                        : "Save my yearbook"}{" "}
-                <ArrowUpRight size={18} />
-              </Button>
-            )}
-            {sample && <Button onClick={start}>Start my own</Button>}
+              <MotionSelection
+                className="step-nav"
+                label="Yearbook creation steps"
+                active={screen}
+                navigation
+              >
+                {steps.map((s, i) => (
+                  <button
+                    aria-current={screen === s ? "step" : undefined}
+                    aria-label={`${i + 1} ${stepLabels[i]}`}
+                    key={s}
+                    onClick={() => go(s)}
+                  >
+                    <span>{i + 1}</span>
+                    <div className="step-copy">
+                      <b>{stepLabels[i]}</b>
+                      <small>{stepHints[i]}</small>
+                    </div>
+                    <i className="step-arrow" aria-hidden="true">
+                      ↗
+                    </i>
+                  </button>
+                ))}
+              </MotionSelection>
+              <div className="studio-sidebar-note">
+                <LockKeyhole size={15} />
+                <p>
+                  A little space for your life.
+                  <br />
+                  Saved here. Kept private.
+                </p>
+              </div>
+            </aside>
+            <div className="studio-page">
+              <Suspense
+                fallback={
+                  <div className="panel empty" role="status">
+                    Opening your yearbook…
+                  </div>
+                }
+              >
+                <ScreenMotion screen={screen}>
+                  {screen === "personal" ? (
+                    <Personal />
+                  ) : screen === "collect" ? (
+                    <Collect
+                      initialCategory={initialCategory}
+                      initialMode={collectionMode}
+                    />
+                  ) : screen === "review" ? (
+                    <Review />
+                  ) : screen === "themes" ? (
+                    <Themes />
+                  ) : screen === "viewer" ? (
+                    <Viewer />
+                  ) : (
+                    <Export />
+                  )}
+                </ScreenMotion>
+              </Suspense>
+              <div className="flow-actions">
+                <Button
+                  onClick={() =>
+                    go(steps[Math.max(0, steps.indexOf(screen) - 1)])
+                  }
+                  disabled={screen === "personal"}
+                >
+                  ← Back
+                </Button>
+                {screen !== "export" && (
+                  <Button className="blue" onClick={next}>
+                    {screen === "personal"
+                      ? "Start collecting"
+                      : screen === "collect"
+                        ? "Shape my chapters"
+                        : screen === "review"
+                          ? "Choose your style"
+                          : screen === "themes"
+                            ? "Reveal my yearbook"
+                            : "Save my yearbook"}{" "}
+                    <ArrowUpRight size={18} />
+                  </Button>
+                )}
+                {sample && <Button onClick={start}>Start my own</Button>}
+              </div>
+            </div>
           </div>
         </main>
       )}

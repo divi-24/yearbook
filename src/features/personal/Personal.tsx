@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { usePreviewMotion } from "../../lib/usePreviewMotion";
+import { useState, useRef } from "react";
 import { Camera, ArrowRight, Trash2 } from "lucide-react";
 import { useBook } from "../../lib/store";
 import { accents, type Profile } from "../../lib/validation/schema";
 import { chapters } from "../../lib/story-templates";
 import { preparePhoto } from "../../lib/images";
-import StoryPage from "../yearbook/StoryPage";
+import StoryPage, { Avatar } from "../yearbook/StoryPage";
 import { Button } from "../../components/ui/Button";
 const interests = [
   "Music",
@@ -21,13 +22,20 @@ const interests = [
 export default function Personal() {
   const { book, patch, go, notify } = useBook();
   const [busy, setBusy] = useState(false);
+  const previewRef = useRef<HTMLElement>(null);
+  usePreviewMotion(previewRef, [
+    book.profile.accent,
+    book.profile.avatar?.image,
+  ]);
   const edit = (p: Partial<Profile>) =>
     patch({ profile: { ...book.profile, ...p } });
   return (
     <>
       <div className="workspace-heading">
         <span className="eyebrow">01 / A PERSONAL EDITION</span>
-        <h1>Make room for you.</h1>
+        <h1>
+          Make room for <em>you.</em>
+        </h1>
         <p>
           A name, a feeling, a few things you love. Everything here is optional.
         </p>
@@ -47,6 +55,20 @@ export default function Personal() {
             <span className="section-number">01</span>
             <div>
               <h2>The person behind the pages.</h2>
+              <div className="identity-portrait">
+                <Avatar book={book} />
+                <div>
+                  <strong>{book.name || "Hello, main character."}</strong>
+                  <span>
+                    {book.profile.avatar
+                      ? "Looking like your kind of year."
+                      : "Your name. Your face. Your story."}
+                  </span>
+                </div>
+                <span className="portrait-spark" aria-hidden="true">
+                  ✳
+                </span>
+              </div>
               <label>
                 Display name or nickname
                 <input
@@ -224,9 +246,10 @@ export default function Personal() {
             Start collecting <ArrowRight size={18} />
           </Button>
         </section>
-        <aside className="live-preview" id="cover-preview">
+        <aside ref={previewRef} className="live-preview" id="cover-preview">
           <div className="preview-label">
-            <span className="status-dot" /> YOUR COVER, TAKING SHAPE
+            <span className="status-dot" /> YOUR COVER, TAKING SHAPE{" "}
+            <span className="live-badge">LIVE</span>
           </div>
           <StoryPage
             book={book}
@@ -234,7 +257,7 @@ export default function Personal() {
             compact
           />
           <p className="fineprint">
-            A live preview. You can change every detail later.
+            One of one. Made from the little things that make you, you.
           </p>
         </aside>
       </div>

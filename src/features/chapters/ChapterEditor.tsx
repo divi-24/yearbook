@@ -1,18 +1,51 @@
-import { useState } from "react";
+import gsap from "gsap";
+import { Flip } from "gsap/Flip";
+import { useMediaQuery } from "../../lib/motion";
+import { usePreviewMotion } from "../../lib/usePreviewMotion";
+import { useState, useRef, useLayoutEffect, useEffect } from "react";
 import { ArrowUp, ArrowDown, Eye, EyeOff, RotateCcw } from "lucide-react";
 import { useBook } from "../../lib/store";
 import { chapters, updateChapter } from "../../lib/story-templates";
 import StoryPage from "../yearbook/StoryPage";
+gsap.registerPlugin(Flip);
 export default function ChapterEditor() {
   const { book, patch, offerUndo } = useBook();
   const all = chapters(book, true);
   const [selected, setSelected] = useState(all[0]?.id);
+  const listRef = useRef<HTMLOListElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
+  const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null);
+  const flipTween = useRef<gsap.core.Timeline | null>(null);
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  usePreviewMotion(previewRef, [selected]);
+  useLayoutEffect(() => {
+    if (flipState.current && !reduced) {
+      flipTween.current = Flip.from(flipState.current, {
+        duration: 0.5,
+        ease: "power3.inOut",
+        stagger: 0.025,
+      });
+    }
+    flipState.current = null;
+  }, [all.map((chapter) => chapter.id).join("|"), reduced]);
+  useEffect(() => {
+    if (reduced && listRef.current)
+      Flip.killFlipsOf(Array.from(listRef.current.children), true);
+    return () => {
+      flipTween.current?.kill();
+    };
+  }, [reduced]);
+
   const chapter = all.find((c) => c.id === selected) || all[0];
   function reorder(id: string, dir: number) {
     const order = all.map((c) => c.id);
     const from = order.indexOf(id),
       to = from + dir;
     if (to < 0 || to >= order.length) return;
+    if (!reduced && listRef.current) {
+      Flip.killFlipsOf(Array.from(listRef.current.children), true);
+      flipState.current = Flip.getState(Array.from(listRef.current.children));
+    }
     [order[from], order[to]] = [order[to], order[from]];
     patch({ chapterOrder: order });
   }
@@ -31,10 +64,11 @@ export default function ChapterEditor() {
             Move, rename or hide any chapter. Only confirmed highlights and
             memories with content appear here.
           </p>
-          <ol className="chapter-list">
+          <ol ref={listRef} className="chapter-list">
             {all.map((c, i) => (
               <li
                 key={c.id}
+                data-flip-id={c.id}
                 className={`${c.hidden ? "hidden-chapter" : ""} ${chapter?.id === c.id ? "selected-chapter" : ""}`}
               >
                 <button
@@ -150,6 +184,7 @@ export default function ChapterEditor() {
           </p>
         </section>
         <aside
+          ref={previewRef}
           className="live-preview chapter-live-preview"
           id="chapter-preview"
         >

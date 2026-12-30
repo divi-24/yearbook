@@ -1,3 +1,4 @@
+import MotionSelection from "../../components/motion/MotionSelection";
 import { useState } from "react";
 import ChapterEditor from "../chapters/ChapterEditor";
 import { Trash2, Eye, EyeOff, Copy } from "lucide-react";
@@ -18,16 +19,18 @@ export default function Review() {
     <>
       <div className="workspace-heading">
         <span className="eyebrow">03 / SHAPE THE STORY</span>
-        <h1>A place for every chapter.</h1>
+        <h1>
+          A life, <em>in chapters.</em>
+        </h1>
         <p>
           Check the facts, keep the favourites. Hidden or unconfirmed highlights
           won’t be exported.
         </p>
       </div>
-      <div
+      <MotionSelection
         className="workspace-tabs"
-        role="tablist"
-        aria-label="Review sections"
+        label="Review sections"
+        active={tab}
       >
         <button
           role="tab"
@@ -53,7 +56,7 @@ export default function Review() {
         >
           Milestones
         </button>
-      </div>
+      </MotionSelection>
       {tab === "chapters" && <ChapterEditor />}
       {tab === "facts" && (
         <>

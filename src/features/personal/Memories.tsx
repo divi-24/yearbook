@@ -89,7 +89,7 @@ export default function Memories() {
         {Object.entries(prompts).map(([id, label], i) => (
           <button key={id} onClick={() => add(id as Memory["prompt"])}>
             <span>{String(i + 1).padStart(2, "0")}</span>
-            {label}
+            <strong className="prompt-title">{label}</strong>
             <Plus size={17} />
           </button>
         ))}

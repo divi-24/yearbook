@@ -22,6 +22,16 @@ The homepage is an interactive album: ink, lilac and acid-green art direction, a
 
 The reader adds layered chapter entrances, direct chapter markers and **Cinema view** with chapter-specific ambient colours. Cinema view traps keyboard focus, closes with Escape and restores scrolling and focus when closed. The original creation, storage and export flows remain intact. All new artwork is CSS and text; the homepage no longer loads the Three.js scene.
 
+## Creation studio
+
+All six creation screens share a compact studio layout: a desktop edition card and navigation rail, a six-step bar on tablets and phones, and dark editorial headings. Identity uses separate editing cards and a mounted live cover; Collect uses coloured prompt cards; Chapters pairs chapter controls with its preview; Style now previews the actual yearbook cover with the selected theme. Read sits in a dark gallery, while Export offers visual format choices and a dedicated download panel. The studio header opens the current edition without starting a new draft. Screen navigation restores focus and starts at the top of the page.
+
+## GSAP motion
+
+GSAP timelines reveal headings and stagger editing cards. ScrollTrigger introduces cards below the fold and reveals them immediately if keyboard focus arrives first. Shared selection surfaces slide between navigation steps and section tabs; a ResizeObserver keeps their geometry aligned across breakpoints. GSAP Flip animates chapter reordering without changing the stored order semantics.
+
+Theme, accent and portrait changes reveal the live preview; typing does not restart it. Pointer devices get a small card lift, press feedback and magnetic primary buttons. Pointer effects reuse `quickTo` tweens, are scoped to the current screen and are removed when the screen or motion preferences change. Touch devices retain stable targets. All new effects respond to reduced-motion preferences, including changes made while the app is open. Motion components live under `src/components/motion`; the visual finish is in `src/styles/motion.css`.
+
 ## The journey
 
 1. **Identity (skippable):** nickname, locally compressed avatar with position/zoom controls, a one-line description, interests, word of the year and accessible accent presets. An optional opening note and live cover preview.
@@ -57,6 +67,8 @@ node scripts/export-v2-check.mjs    # 15 export cases + 100-highlight poster
 node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
 node scripts/responsive-check.mjs   # all screens at 11 sizes, touch input, orientation, export
 node scripts/creative-check.mjs     # cover, moods, motion, cinema, keyboard and reduced motion
+node scripts/studio-check.mjs       # identity/theme live previews, navigation and mobile shortcuts
+node scripts/motion-check.mjs       # GSAP transitions, FLIP, live reduced motion and rapid navigation
 ```
 
 The 12 unit tests cover validation, migration, story inclusion/order, explicit achievements, caption editing and IndexedDB round trips. Chromium browser checks cover the complete app/manual and personal-only journeys, OCR review, profile/photo persistence, chapter edits, themes, JSON backups, PNG downloads and full deletion. Layout screenshots were inspected at 360, 390, 768, 1024 and 1440 px. Export cases include long names/captions, large numbers, portrait photos, missing photos, one/many highlights, all themes and Greek/Cyrillic text. Test screenshots are written to `/tmp/yearbook-v2` and are not shipped. Test fixture images are original synthetic shapes; tests use separate browser profiles.
@@ -82,6 +94,6 @@ Nothing has been published. For Cloudflare Pages, use `npm run build`, output di
 
 ## Code and assets
 
-React, TypeScript, Vite, Tailwind, Zustand, Zod, Dexie, GSAP, React Three Fiber/Drei and Tesseract.js. Feature code is under `src/features`, shared story/schema/image logic under `src/lib`, and the visual layers in `src/styles/refinement.css`, `responsive.css` and `creative.css`. The album homepage is in `src/components/landing/Landing.tsx`.
+React, TypeScript, Vite, Tailwind, Zustand, Zod, Dexie, GSAP, React Three Fiber/Drei and Tesseract.js. Feature code is under `src/features`, shared story/schema/image logic under `src/lib`, and the visual layers in `src/styles/refinement.css`, `responsive.css`, `creative.css` and `studio.css`. The album homepage is in `src/components/landing/Landing.tsx`.
 
 Asset notices: [public/licenses/ASSETS.md](public/licenses/ASSETS.md). All photo processing stays local. Hero geometry and abstract artwork are original; fonts and Lucide icons retain their licence notices. The supplied reference image remains a reference and is not bundled into the site.

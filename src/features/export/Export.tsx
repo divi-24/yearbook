@@ -77,7 +77,9 @@ export default function Export() {
     <>
       <div className="workspace-heading">
         <span className="eyebrow">06 / TAKE IT WITH YOU</span>
-        <h1>Something worth keeping.</h1>
+        <h1>
+          Made to <em>keep.</em>
+        </h1>
         <p>
           A page for your camera roll. A collection for your wall. Always yours.
         </p>
@@ -98,6 +100,15 @@ export default function Export() {
                 onClick={() => setFormat(id)}
                 aria-pressed={format === id}
               >
+                <span
+                  className={`format-visual format-${id}`}
+                  aria-hidden="true"
+                >
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
                 <div className="row between">
                   <strong>{name}</strong>
                   {format === id && <Check size={17} />}
@@ -200,6 +211,10 @@ export default function Export() {
           </p>
         </aside>
         <section className="export-save-panel">
+          <div className="save-panel-heading">
+            <span>YOURS TO KEEP</span>
+            <strong>A little time capsule.</strong>
+          </div>
           <div className="export-downloads">
             <Button
               className="blue"

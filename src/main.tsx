@@ -14,3 +14,7 @@ import "./styles/refinement.css";
 import "./styles/responsive.css";
 
 import "./styles/creative.css";
+
+import "./styles/studio.css";
+
+import "./styles/motion.css";
