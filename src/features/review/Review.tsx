@@ -1,3 +1,4 @@
+import AnimatedPanel from "../../components/motion/AnimatedPanel";
 import MotionSelection from "../../components/motion/MotionSelection";
 import { useState } from "react";
 import ChapterEditor from "../chapters/ChapterEditor";
@@ -57,6 +58,7 @@ export default function Review() {
           Milestones
         </button>
       </MotionSelection>
+      <AnimatedPanel active={tab}>
       {tab === "chapters" && <ChapterEditor />}
       {tab === "facts" && (
         <>
@@ -245,6 +247,7 @@ export default function Review() {
           />
         </label>
       )}
+      </AnimatedPanel>
     </>
   );
 }

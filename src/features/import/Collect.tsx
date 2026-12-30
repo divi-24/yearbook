@@ -1,3 +1,4 @@
+import AnimatedPanel from "../../components/motion/AnimatedPanel";
 import MotionSelection from "../../components/motion/MotionSelection";
 import { useRef, useState, useEffect } from "react";
 import { Upload, Plus, Link2, Trash2, ScanText } from "lucide-react";
@@ -188,6 +189,7 @@ export default function Collect({
           App recaps <span>{book.highlights.length}</span>
         </button>
       </MotionSelection>
+      <AnimatedPanel active={collection}>
       {collection === "memories" ? (
         <Memories />
       ) : (
@@ -524,6 +526,7 @@ export default function Collect({
           </div>
         </>
       )}
+      </AnimatedPanel>
     </>
   );
 }

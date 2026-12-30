@@ -256,15 +256,15 @@ export default function App() {
               <ArrowLeft size={17} /> Home
             </button>
             <div className="workspace-utilities">
-            <MotionControl />
-            <span
-              className={`save-status ${saved === "Not saved" ? "save-error" : ""}`}
-              data-saving={!sample && saved === "Saving…"}
-              role="status"
-            >
-              <span className="status-dot" />
-              {sample ? "Fictional sample · not saved" : saved}
-            </span>
+              <MotionControl />
+              <span
+                className={`save-status ${saved === "Not saved" ? "save-error" : ""}`}
+                data-saving={!sample && saved === "Saving…"}
+                role="status"
+              >
+                <span className="status-dot" />
+                {sample ? "Fictional sample · not saved" : saved}
+              </span>
             </div>
           </div>
           <div className="studio-layout">

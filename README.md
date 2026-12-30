@@ -32,6 +32,8 @@ GSAP timelines reveal headings and stagger editing cards. ScrollTrigger introduc
 
 Theme, accent and portrait changes reveal the live preview; typing does not restart it. Pointer devices get a small card lift, press feedback and magnetic primary buttons. Pointer effects reuse `quickTo` tweens, are scoped to the current screen and are removed when the screen or motion preferences change. Touch devices retain stable targets. All new effects respond to reduced-motion preferences, including changes made while the app is open. Motion components live under `src/components/motion`; the visual finish is in `src/styles/motion.css`.
 
+The shared experience layer adds bounded tap blooms outside control markup, tab-content transitions, animated save/success feedback, preview loading effects and a scroll-progress line. The homepage header stays available while scrolling. The studio motion control and homepage pause control share a persistent local preference; it disables GSAP and CSS effects across the app and honours device-level reduced motion. Effects clean up on navigation and use no animation frames while idle. `experience-polish.css` adds consistent focus rings, layered panels and compact touch-friendly utilities.
+
 ## The journey
 
 1. **Identity (skippable):** nickname, locally compressed avatar with position/zoom controls, a one-line description, interests, word of the year and accessible accent presets. An optional opening note and live cover preview.
@@ -63,6 +65,7 @@ node scripts/browser-check.mjs      # original manual flow + downloads/deletion
 node scripts/ocr-check.mjs          # real local worker OCR and fact confirmation
 node scripts/personal-check.mjs     # personal-only flow, photos, crop, undo, persistence
 node scripts/migration-check.mjs    # browser v1 draft/JSON migration
+node scripts/experience-check.mjs  # tap effects, persistent motion preference, utilities
 node scripts/edition-check.mjs     # voices, focused memory editor, touch gestures
 node scripts/keepsake-check.mjs     # PNG/PDF, photos, order/visibility, theme and viewport parity
 node scripts/layout-check.mjs       # five widths, keyboard, swipe, reduced motion, fallback
